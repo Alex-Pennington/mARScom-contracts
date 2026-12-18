@@ -1,0 +1,10 @@
+[
+  {"event":"management_type_1","evidence":"local_sent"},
+  {"event":"confirm_node","evidence":"next_hop_node"},
+  {"event":"confirm_client","evidence":"next_hop_client"},
+  {"event":"receiver_get_exact","evidence":"stored"},
+  {"event":"sender_acked","evidence":"frame_ack"},
+  {"event":"qsl_received","evidence":"receipt"},
+  {"event":"request_rejected","evidence":"rejected"},
+  {"event":"unanswered","evidence":"unknown"}
+]

@@ -1,0 +1,11 @@
+{
+  "channel": ["L1A", "channelizer", "Time to process one synthetic stream in the internal steady-clock loop, inferred from displayed real-time percentage"],
+  "decode": ["L1B", "file decoder", "Receiver invocation through decoded output, excluding waveform generation and input conversion"],
+  "status": ["API", "Phoenix status", "Fresh loopback TCP connection to complete JSON reply"],
+  "enqueue": ["L3-L7", "Phoenix send_acp127", "Request to successful enqueue reply"],
+  "inbox": ["L3-L7", "Phoenix pair", "Send request to receiver get returning the identical formatted body"],
+  "frame_ack": ["L4", "Phoenix pair", "Send request to observed sender acked state after checking the inbox"],
+  "sis_inbox": ["L2C-L7", "Phoenix + Greybeard", "Send request to verified receiver get over two 5066 nodes"],
+  "sis_ack": ["L2C-L7", "Phoenix + Greybeard", "Send request to observed frame ACK via two nodes after inbox check"],
+  "arq": ["L2C", "5066 nodes", "SIS submission to node confirmation with exact far indication, including cold CAS setup"]
+}

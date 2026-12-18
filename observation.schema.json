@@ -1,0 +1,22 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object","additionalProperties":false,
+  "required":["version","run_id","scenario","mode","trial","duration_ms","result"],
+  "properties":{
+    "version":{"const":1},
+    "run_id":{"type":"string","pattern":"^[0-9a-f]{32}$"},
+    "scenario":{"enum":["channel","decode","status","enqueue","inbox","frame_ack","sis_inbox","sis_ack","arq"]},
+    "mode":{"type":"string","pattern":"^[A-Za-z0-9_.-]{1,48}$"},
+    "trial":{"type":"integer","minimum":1},
+    "duration_ms":{"type":"number","minimum":0},
+    "result":{"enum":["pass","fail"]},
+    "bytes":{"type":"integer","minimum":1},
+    "retransmits":{"type":"integer","minimum":0},
+    "lost":{"type":"integer","minimum":0},
+    "seed":{"type":"integer","minimum":0}
+  },
+  "allOf":[
+    {"if":{"properties":{"scenario":{"const":"arq"}}},"then":{"required":["bytes","retransmits","lost","seed"]}},
+    {"if":{"properties":{"scenario":{"const":"decode"}}},"then":{"required":["bytes"]}}
+  ]
+}
