@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "mARScom offline delivery event v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["version","run_id","trace_id","attempt","clock_id","monotonic_ns","module","mode","event"],
+  "properties": {
+    "version": {"const": 1},
+    "run_id": {"$ref": "#/$defs/id"},
+    "trace_id": {"$ref": "#/$defs/id"},
+    "attempt": {"type": "integer", "minimum": 1},
+    "clock_id": {"$ref": "#/$defs/id"},
+    "monotonic_ns": {"type": "integer", "minimum": 0},
+    "module": {"type": "string", "minLength": 1},
+    "mode": {"type": ["string","null"], "minLength": 1},
+    "event": {"enum": ["management_type_1","confirm_node","confirm_client","receiver_get_exact","sender_acked","qsl_received","request_rejected","unanswered"]}
+  },
+  "$defs": {"id": {"type": "string", "pattern": "^[a-f0-9]{32}$"}}
+}

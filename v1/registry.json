@@ -1,0 +1,382 @@
+{
+  "modes": [
+    "110D >3 kHz",
+    "1200L",
+    "1200S",
+    "150L",
+    "150S",
+    "2400L",
+    "2400S",
+    "300L",
+    "300S",
+    "4800S",
+    "600L",
+    "600S",
+    "75L",
+    "75S",
+    "ARQ 1200L",
+    "ARQ 1200S",
+    "ARQ 150L",
+    "ARQ 150S",
+    "ARQ 2400L",
+    "ARQ 2400S",
+    "ARQ 300L",
+    "ARQ 300S",
+    "ARQ 600L",
+    "ARQ 600S",
+    "ARQ 75L",
+    "ARQ 75S",
+    "C12800US",
+    "C3200L",
+    "C3200M",
+    "C3200S",
+    "C3200US",
+    "C3200VL",
+    "C3200VS",
+    "C4800L",
+    "C4800M",
+    "C4800S",
+    "C4800US",
+    "C4800VL",
+    "C4800VS",
+    "C6400L",
+    "C6400M",
+    "C6400S",
+    "C6400US",
+    "C6400VL",
+    "C6400VS",
+    "C8000L",
+    "C8000M",
+    "C8000S",
+    "C8000US",
+    "C8000VL",
+    "C8000VS",
+    "C9600L",
+    "C9600M",
+    "C9600S",
+    "C9600US",
+    "C9600VL",
+    "C9600VS",
+    "D0L BW3kHz",
+    "D0M BW3kHz",
+    "D0S BW3kHz",
+    "D10L BW3kHz",
+    "D10M BW3kHz",
+    "D10S BW3kHz",
+    "D10U BW3kHz",
+    "D11L BW3kHz",
+    "D11M BW3kHz",
+    "D11S BW3kHz",
+    "D11U BW3kHz",
+    "D12L BW3kHz",
+    "D12M BW3kHz",
+    "D12S BW3kHz",
+    "D12U BW3kHz",
+    "D13L BW3kHz",
+    "D13M BW3kHz",
+    "D13S BW3kHz",
+    "D13U BW3kHz",
+    "D1L BW3kHz",
+    "D1M BW3kHz",
+    "D1S BW3kHz",
+    "D1U BW3kHz",
+    "D2L BW3kHz",
+    "D2M BW3kHz",
+    "D2S BW3kHz",
+    "D2U BW3kHz",
+    "D3L BW3kHz",
+    "D3M BW3kHz",
+    "D3S BW3kHz",
+    "D3U BW3kHz",
+    "D4L BW3kHz",
+    "D4M BW3kHz",
+    "D4S BW3kHz",
+    "D4U BW3kHz",
+    "D5L BW3kHz",
+    "D5M BW3kHz",
+    "D5S BW3kHz",
+    "D5U BW3kHz",
+    "D6L BW3kHz",
+    "D6M BW3kHz",
+    "D6S BW3kHz",
+    "D6U BW3kHz",
+    "D7L BW3kHz",
+    "D7M BW3kHz",
+    "D7S BW3kHz",
+    "D7U BW3kHz",
+    "D8L BW3kHz",
+    "D8M BW3kHz",
+    "D8S BW3kHz",
+    "D8U BW3kHz",
+    "D9L BW3kHz",
+    "D9M BW3kHz",
+    "D9S BW3kHz",
+    "D9U BW3kHz",
+    "ale",
+    "ale_follow_on",
+    "aqc-ale",
+    "codec2-1200",
+    "codec2-700c",
+    "melpe-1200",
+    "melpe-2400",
+    "melpe-600",
+    "rlsu"
+  ],
+  "modules": {
+    "110A": [
+      "L1B",
+      "modem"
+    ],
+    "110D": [
+      "L1B",
+      "modem"
+    ],
+    "3G": [
+      "L1B",
+      "link"
+    ],
+    "ADAPTER": [
+      "L2C/L3",
+      "network"
+    ],
+    "ALEPHY": [
+      "L1B",
+      "link"
+    ],
+    "API": [
+      "API/L7",
+      "apps"
+    ],
+    "APPA": [
+      "L1B/L2C",
+      "modem"
+    ],
+    "APPC": [
+      "L1B",
+      "modem"
+    ],
+    "ARQ": [
+      "L2C",
+      "link"
+    ],
+    "AUDIT": [
+      "Cross-layer",
+      "audit"
+    ],
+    "BBS": [
+      "L7",
+      "apps"
+    ],
+    "BUNDLE": [
+      "L6/L7",
+      "apps"
+    ],
+    "CAP": [
+      "L1A/L2A",
+      "station"
+    ],
+    "CHAT": [
+      "L7",
+      "apps"
+    ],
+    "CLOCK": [
+      "L0/L1A",
+      "station"
+    ],
+    "CONTROL": [
+      "L2A",
+      "station"
+    ],
+    "CP": [
+      "L7",
+      "legacy"
+    ],
+    "DB": [
+      "Shared storage",
+      "apps"
+    ],
+    "DSP": [
+      "L1A",
+      "modem"
+    ],
+    "ENGINE": [
+      "L1A/L2A",
+      "station"
+    ],
+    "FILE": [
+      "L7",
+      "apps"
+    ],
+    "FORMAT": [
+      "L6",
+      "apps"
+    ],
+    "FORMS": [
+      "L7",
+      "apps"
+    ],
+    "GUIDE": [
+      "L7",
+      "apps"
+    ],
+    "HARNESS": [
+      "Cross-layer",
+      "audit"
+    ],
+    "HEAD": [
+      "L0/L2A",
+      "station"
+    ],
+    "KEY": [
+      "L0/L2A",
+      "station"
+    ],
+    "LINK": [
+      "L2B",
+      "link"
+    ],
+    "LOG": [
+      "L7",
+      "apps"
+    ],
+    "LQA": [
+      "L2B",
+      "link"
+    ],
+    "MAP": [
+      "L7",
+      "legacy"
+    ],
+    "MSG": [
+      "L7",
+      "apps"
+    ],
+    "NET": [
+      "L3",
+      "network"
+    ],
+    "OPS": [
+      "Management",
+      "station"
+    ],
+    "PARTS": [
+      "L4",
+      "network"
+    ],
+    "PROP": [
+      "L3",
+      "legacy"
+    ],
+    "QUEUE": [
+      "L4",
+      "network"
+    ],
+    "RADIO": [
+      "L0",
+      "station"
+    ],
+    "RLSU": [
+      "L2B",
+      "link"
+    ],
+    "RUNTIME": [
+      "Management",
+      "apps"
+    ],
+    "SCAN": [
+      "L2A",
+      "station"
+    ],
+    "SEC": [
+      "L6",
+      "apps"
+    ],
+    "SESSION": [
+      "L5",
+      "apps"
+    ],
+    "SIM": [
+      "L1B/L2C",
+      "audit"
+    ],
+    "SIS": [
+      "L2C/L3",
+      "network"
+    ],
+    "TUNER": [
+      "L0",
+      "station"
+    ],
+    "UI": [
+      "UI/L7",
+      "web"
+    ],
+    "VOICE": [
+      "L6/L7",
+      "apps"
+    ]
+  },
+  "operations": {
+    "Controller JSON": [
+      "radio",
+      "rx_status",
+      "eeprom_read",
+      "frontend",
+      "tx_read",
+      "status",
+      "cpu_activity",
+      "claim",
+      "release",
+      "tune",
+      "prepare",
+      "grant",
+      "revoke",
+      "channels",
+      "channels_reload",
+      "steps",
+      "ale_lqa_channel",
+      "step_prepare",
+      "step",
+      "step_cancel",
+      "voice_audio",
+      "audio",
+      "audio_set",
+      "sis_payload_mode",
+      "scan_status",
+      "scan_hold",
+      "scan_release",
+      "scan_record",
+      "scan_trim",
+      "scan_identity",
+      "services_on",
+      "arq_tx_mode",
+      "payload_test_park",
+      "arq_test_drop",
+      "arq_air_inject",
+      "arq_test_hold"
+    ],
+    "Controller SIS": [
+      "S_BIND_REQUEST (1)",
+      "S_UNBIND_REQUEST (2)",
+      "S_BIND_ACCEPTED (3)",
+      "S_BIND_REJECTED (4)",
+      "S_UNBIND_INDICATION (5)",
+      "S_MANAGEMENT_MSG_INDICATION (19)",
+      "S_KEEP_ALIVE (17)",
+      "S_UNIDATA_REQUEST (20)",
+      "S_UNIDATA_INDICATION (21)",
+      "S_UNIDATA_REQUEST_CONFIRM (22)",
+      "S_UNIDATA_REQUEST_REJECTED (23)"
+    ],
+    "Scanner": [
+      "status",
+      "hold",
+      "release",
+      "record",
+      "plan",
+      "reload-identity",
+      "trim",
+      "cues"
+    ]
+  }
+}

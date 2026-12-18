@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "operator": {
+    "server": "Phoenix", "client": "gale-web",
+    "transports": ["loopback TCP 4100 JSON lines", "WebSocket /ws"],
+    "commands": "core-api.json", "guide": "guide.sha256",
+    "rule": "Honor change_when by field presence. Allow status without usage. When present, usage reports rolling counts only."
+  },
+  "station": {
+    "server": "gale-rx", "client": "Phoenix",
+    "transport": "local Unix stream, one JSON object per line",
+    "selector": "cmd", "operations": "Controller JSON",
+    "rule": "Respect service tables and controller channel selection. Treat ok=false as refusal. A grant does not prove transmission. Availability depends on configuration and peer authorization."
+  },
+  "scanner": {
+    "server": "ale-scan", "client": "gale-rx",
+    "transport": "local Unix stream, command line then JSON reply", "operations": "Scanner"
+  },
+  "sis": {
+    "client": "Phoenix", "operations": "Controller SIS",
+    "prefix_hex": "90eb00", "length": "uint16 big-endian body bytes including primitive type",
+    "ttl_unit_seconds": 2, "vectors": "sis.hex",
+    "direct": {"server": "s5066-node", "host": "127.0.0.1", "default_port": 5066, "default_sap": 3, "default_confirm": "node"},
+    "controller": {"server": "gale-rx", "socket": "/run/gale-rx/sis-<service>.sock", "operator_sap": 13, "automatic_sap": 14, "mtu_bytes": 2048, "management_type_1": "local_sent"},
+    "rule": "Bind before transfer. Honor the accepted MTU. Reassemble numbered pieces before submitting a frame. Preserve confirmation scope and keep unanswered attempts unknown."
+  },
+  "modem": {
+    "client": "Phoenix core", "server": "ModemDriver",
+    "rule": "Accept arbitrary on_rx chunks. Signal on_tx_done once per send outside send(). Keep completion distinct from a receipt.",
+    "appendix_a": "110D TCP data socket, default loopback port 3000, bypasses SIS"
+  },
+  "capture": {
+    "producer": "Greybeard decoder", "consumer": "Phoenix greybeard_modem",
+    "listing_suffix": ".modems.json",
+    "rule": "Use a plain payload_file basename. Check payload_bytes and sha256 against the payload when supplied. Record missing integrity evidence. Keep voice outside the message decoder."
+  }
+}
