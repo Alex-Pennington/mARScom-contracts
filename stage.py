@@ -14,6 +14,16 @@ def git(root, *args):
     return subprocess.check_output(["git", "-C", root, *args], text=True).strip()
 
 
+def copy_pages(source, target):
+    """Copy the English cards and the STE cards in ste/. The source must have every card the target has."""
+    def cards(root):
+        return {f.relative_to(root) for f in [*root.glob("*.page"), *root.glob("ste/*.page")]}
+    require(cards(target) <= cards(source), f"Missing guide pages in {source}")
+    for name in cards(source):
+        (target / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / name, target / name)
+
+
 def assemble(greybeard, phoenix, apps, web, destination):
     destination.mkdir(parents=True, exist_ok=False)
     for key, source in [("G", greybeard), ("P", phoenix)]:
@@ -43,10 +53,7 @@ endif()"""
     for source, target in [(apps / "guide", core / "guide"),
                            (web / "src/core/core-guide", browser / "core/core-guide")]:
         # Require complete child snapshots, including all original pages.
-        require({f.name for f in target.glob("*.page")} <= {f.name for f in source.glob("*.page")},
-                f"Missing guide pages in {source}")
-        for page in source.glob("*.page"):
-            shutil.copyfile(page, target / page.name)
+        copy_pages(source, target)
     for name in ["core/core-api.json", "core/core-api.gen.ts",
                  "sheet-render.tags.classic.json", "sheet-render.tags.new.json"]:
         shutil.copyfile(web / "src" / name, browser / name)

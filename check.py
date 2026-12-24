@@ -29,6 +29,16 @@ def guide(directory):
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in directory.glob("*.page")}
 
 
+def ste_guide(pin, folders):
+    """Check the STE cards in each folder's ste/ against pin. Without a pin there must be none."""
+    pages = {}
+    if pin.is_file():
+        pages = {name: digest for digest, name in map(str.split, pin.read_text().splitlines())}
+    for folder in folders:
+        match(guide(folder / "ste"), pages, str(folder / "ste"))
+    return len(pages)
+
+
 def controller(path):
     tree = ast.parse(path.read_text())
     fn, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "control_answer"]
@@ -95,6 +105,7 @@ def check(g, phoenix):
     for root, folder in [(p / "api", p / "guide"), (web / "src/core", web / "src/core/core-guide")]:
         require((root / "core-api.json").read_bytes() == api, f"API drift in {root}")
         match(guide(folder), pages, str(folder))
+    ste = ste_guide(V / "guide-ste.sha256", [p / "guide", web / "src/core/core-guide"])
     for script in ["core-api", "core-guide"]:
         subprocess.run(["node", f"scripts/{script}.mjs", "check", phoenix], cwd=web, check=True)
     ops = registry["operations"]
@@ -102,7 +113,7 @@ def check(g, phoenix):
     scanner = (g / "src/control_socket.h").read_text()
     match(set(re.findall(r'\bk\s*==\s*"([^"]+)"', scanner)), set(ops[spec["scanner"]["operations"]]), "scanner")
     sis_check(g, p, spec["sis"], ops[spec["sis"]["operations"]])
-    print(f"PASS: native layers, API, {len(pages)} pages, controller, scanner and SIS")
+    print(f"PASS: native layers, API, {len(pages)} pages, {ste} STE cards, controller, scanner and SIS")
 
 
 if __name__ == "__main__":

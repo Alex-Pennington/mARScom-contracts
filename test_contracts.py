@@ -1,3 +1,4 @@
+import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -8,7 +9,64 @@ def read(name):
     return json.loads((Path(__file__).parent / name).read_text())
 
 
+def guide_members(cards, vector, page):
+    """The rules of v1/guide.md for one page of one vector."""
+    request = vector['request']
+    asked = request.get('language') or ('ste' if vector['profile'].endswith(':ste') else 'en')
+    served = dict(language='en', fallback=asked == 'ste', stale=False)
+    ste = vector['builtin'].get('ste/' + page)
+    if asked != 'ste' or page.startswith(('FORM-', 'TYPE-')) or ste is None:
+        return served
+    english = cards[vector['local'].get('en/' + page) or vector['builtin']['en/' + page]]
+    mark = '; EN_SHA256 ' + hashlib.sha256(english.encode()).hexdigest()
+    if cards[ste].split('\n')[0] != mark:
+        return served | dict(stale=True)
+    return dict(language='ste', fallback=False, stale=False)
+
+
 class Contracts(unittest.TestCase):
+    def test_guide_contract(self):
+        api = read('v1/core-api.json')
+        members = dict(language='string', fallback='bool', stale='bool')
+        asks = dict(guide_get=['id', 'language'], guide_help=['screen', 'type', 'language'],
+                    guide_list=['language'], guide_start=['language'])
+        for name, fields in asks.items():
+            command = api['commands'][name]
+            self.assertEqual(command['class'], 'read')
+            self.assertEqual(list(command['request']['fields']), fields)
+            self.assertIn('language', command['request']['optional'])
+            self.assertTrue(command['reply']['open'])
+        entry = api['types']['GuidePageEntry']
+        self.assertTrue(entry['open'])
+        replies = [api['commands'][name]['reply'] for name in ('guide_get', 'guide_help', 'guide_start')]
+        for spec in replies + [entry]:
+            self.assertEqual(spec['fields'], members)
+            self.assertEqual(sorted(spec['optional']), sorted(members))
+        self.assertEqual(api['commands']['guide_list']['reply']['fields'], dict(pages='GuidePageEntry[]'))
+        for name in ('guide_page_get', 'guide_page_put', 'guide_page_reset'):
+            self.assertEqual(set(api['commands'][name]), {'class'})
+
+    def test_guide_vectors(self):
+        data = read('v1/guide-vectors.json')
+        cards, names, seen = data['cards'], set(), set()
+        for vector in data['vectors']:
+            names.add(vector['name'])
+            for card in [*vector['builtin'].values(), *vector['local'].values()]:
+                self.assertIn(card, cards)
+            for page, expect in vector['expect'].items():
+                self.assertEqual(expect, guide_members(cards, vector, page), (vector['name'], page))
+                seen.add((bool(vector['local']), expect['language'], expect['fallback'], expect['stale']))
+        self.assertEqual(len(names), len(data['vectors']))
+        # Embedded and local override, served in each language and fallen back to English.
+        for local in (False, True):
+            for language, fallback in (('en', False), ('ste', False), ('en', True)):
+                self.assertIn((local, language, fallback), {s[:3] for s in seen})
+        self.assertIn((True, 'en', True, True), seen)
+        for case in data['absent']:
+            asked = case['request'].get('language') or case['profile'].split(':')[1]
+            self.assertEqual(case['reply'], {})
+            self.assertEqual(case['read'], dict(language='en', fallback=asked == 'ste', stale=False))
+
     def test_observation(self):
         schema = read('observation.schema.json')
         Validator.check_schema(schema)
