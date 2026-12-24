@@ -32,6 +32,7 @@ The worker refuses a recording in these conditions:
 * The worker copies the recording into a private scratch folder on the compute server (mode 0700). The scratch folder must not be in `/tmp`, `/var/tmp` or `/dev/shm`.
 * It uses the binaries `m110a_rx`, `m110d_rx`, `appc_rx` and `ale-rx`.
 * It uses the profile `wide-110a-wid10-v2`. It tries the frequency offsets 0, then ±25 Hz to ±200 Hz in steps of 25 Hz.
+* It decodes a 110A message for a maximum of 300 s. This is the default `m110a-max-message-s` of `tools/gale_rx.py`. The worker does not change it.
 * Before it opens the queue, it tests the decoders on one second of silence.
 * One decode can run for a maximum of one hour.
 
