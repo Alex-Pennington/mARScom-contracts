@@ -34,7 +34,7 @@ The API snapshot derives from the Greybeard web contract. Guide material comes f
 
 ## Off-line decoder
 
-[Off-line decoder contract](offline/recording-decode.md) defines the big brain: the worker on munin that decodes closed recordings on a station store. It writes the results next to the recordings. The [sidecar schema](offline/recording-sidecar.schema.json) gives the values that make a recording ready to decode.
+[Off-line decoder contract](offline/recording-decode.md) defines the worker on the compute server that decodes closed recordings on a station data store. It writes the results next to the recordings. The [sidecar schema](offline/recording-sidecar.schema.json) gives the values that make a recording ready to decode.
 
 ## Compatibility scope
 
