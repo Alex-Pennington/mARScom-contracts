@@ -1,6 +1,6 @@
-# Off-line decoder contract: the big brain
+# Off-line decoder contract
 
-The off-line decoder decodes a recording after the recording is complete. It does not decode a live signal. This contract is for the big brain: the `gale-recorded-decode` worker on munin.
+The off-line decoder decodes a recording after the recording is complete. It does not decode a live signal. This contract is for the `gale-recorded-decode` worker on the compute server.
 
 Source: mARScom-station, commit 16ee8b5c4f, `tools/recorded_decode.py`. The worker also uses `tools/gale_rx.py` and `tools/rx_events.py`.
 
@@ -8,10 +8,10 @@ The cluster decode path in greybeard-pi-cluster is not the off-line decoder. Ale
 
 ## Start
 
-* A user timer on munin, `gale-recorded-decode@STORE.timer`, starts the worker 3 minutes after boot. It starts the worker again 2 minutes after each run stops.
+* A user timer on the compute server, `gale-recorded-decode@STORE.timer`, starts the worker 3 minutes after boot. It starts the worker again 2 minutes after each run stops.
 * `~/recorded-decode/stores.list` gives one `STORE RADIODIR` pair on each line.
-* The worker runs only when the store is mounted at `/mnt/greybeard-store/STORE`. If the store is not mounted, the worker does nothing.
-* Only one worker runs on each store. Workers on different stores can run at the same time (Alex, 2026-12-11).
+* The worker runs only when the station data store is mounted at `/mnt/greybeard-store/STORE`. If the store is not mounted, the worker does nothing.
+* Only one worker runs on each station data store. Workers on different station data stores can run at the same time (Alex, 2026-12-11).
 
 ## Input
 
@@ -25,11 +25,11 @@ The worker refuses a recording in these conditions:
 * The SHA-256 of the file does not agree with `decode_pending`.
 * The file changes during the decode.
 * The recording or the sidecar is a symbolic link.
-* The file is on a different file system from the store.
+* The file is on a different file system from the station data store.
 
 ## Decode
 
-* The worker copies the recording into a private scratch folder on munin (mode 0700). The scratch folder must not be in `/tmp`, `/var/tmp` or `/dev/shm`.
+* The worker copies the recording into a private scratch folder on the compute server (mode 0700). The scratch folder must not be in `/tmp`, `/var/tmp` or `/dev/shm`.
 * It uses the binaries `m110a_rx`, `m110d_rx`, `appc_rx` and `ale-rx`.
 * It uses the profile `wide-110a-wid10-v2`. It tries the frequency offsets 0, then ±25 Hz to ±200 Hz in steps of 25 Hz.
 * Before it opens the queue, it tests the decoders on one second of silence.
@@ -37,7 +37,7 @@ The worker refuses a recording in these conditions:
 
 ## Output
 
-The worker writes into `RADIODIR/captures/`, on the same store:
+The worker writes into `RADIODIR/captures/`, on the same station data store:
 
 * `NAME.modems.json`: the listing. It contains `recording_sha256`, `profile`, the verdicts, `artifacts`, `live_only` and `modem_binary_sha256`.
 * `NAME.recorded.results.json`, `NAME.recorded.ale-hard.jsonl` and `NAME.recorded.ale-soft.jsonl`. The worker copies each file and checks its SHA-256. The listing gives the SHA-256 and the size of each file in `artifacts`.
@@ -56,6 +56,4 @@ Each verdict has the source `recording`. If a live observation has the same wave
 
 ## Not decided
 
-Alex decided that the new off-line decoder uses the modified `tools/bigbrain.py` and `verification/bigbrain_queue.py` of mARScom-station. It is private and local, on the NAS. It is not built. When it is built, write its contract here.
-
-The public node map does not show the off-line decoder until the new system is built and its contract is complete (Alex, 2026-12-24).
+Alex decided that the new off-line decoder uses the modified `tools/bigbrain.py` and `verification/bigbrain_queue.py` of mARScom-station. It is private and local. Its data stays in a local work folder. It is not built. When it is built, write its contract here.
