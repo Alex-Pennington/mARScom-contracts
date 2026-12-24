@@ -21,25 +21,17 @@ class Contracts(unittest.TestCase):
                        dict(scenario='arq'), dict(result='unknown')]:
             self.assertFalse(valid(row | change))
 
-    def test_recording_segment(self):
-        # Valid and invalid cases follow test_segment_description in greybeard-pi-cluster 0467c88.
-        schema = read('offline/recording-segment.schema.json')
+    def test_recording_sidecar(self):
+        # The values that recorded_decode.py process() requires, mARScom-station 16ee8b5c4f.
+        schema = read('offline/recording-sidecar.schema.json')
         Validator.check_schema(schema)
-        good = dict(schema='recording-segment/1', receiver='serial', mode=None, known=None, signal_s=4.5)
-        burst = dict(generator='conformance', seed=1, bytes=9)
+        good = dict(closed=True, decode_pending='a' * 64, radio='rx', start_utc='2026-01-01T00:00:00Z')
         valid = Validator(schema).is_valid
         self.assertTrue(valid(good))
-        self.assertTrue(valid(good | dict(receiver='appd', mode='D3S', known=[burst, burst], signal_s=0)))
-        self.assertTrue(valid(good | dict(mode='3200VL', signal_s=999999.9)))
-        for change in [dict(place='x'), dict(schema='recording-segment/2'), dict(receiver='am'),
-                       dict(mode='6 S'), dict(mode='600s'), dict(mode='6'), dict(mode='A23456789'), dict(mode=''),
-                       dict(known=[]), dict(known=burst), dict(known=[burst | dict(bytes=0)]),
-                       dict(known=[burst | dict(seed=-1)]), dict(known=[burst | dict(generator='other')]),
-                       dict(known=[burst | dict(extra=1)]), dict(known=[{'generator': 'conformance', 'seed': 1}]),
-                       dict(known=[burst | dict(seed='1')]), dict(signal_s='4'), dict(signal_s=-0.1),
-                       dict(signal_s=1e6), dict(signal_s=True)]:
+        for change in [dict(closed=False), dict(closed=1), dict(decode_pending='A' * 64),
+                       dict(decode_pending='a' * 63), dict(decode_pending='g' * 64), dict(decode_pending=None)]:
             self.assertFalse(valid(good | change), change)
-        for key in good:
+        for key in ('closed', 'decode_pending'):
             self.assertFalse(valid({k: v for k, v in good.items() if k != key}), key)
 
     def test_usage(self):

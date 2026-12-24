@@ -34,7 +34,7 @@ The API snapshot derives from the Greybeard web contract. Guide material comes f
 
 ## Off-line decoder
 
-[Off-line decoder contract](offline/recording-decode.md) defines the decode path on the cluster. This path is built. The contract gives the [segment schema](offline/recording-segment.schema.json), the record format, the fixed names and the manual flow. The new off-line decoder system is not built. The contract lists its open items.
+[Off-line decoder contract](offline/recording-decode.md) defines the big brain: the worker on munin that decodes closed recordings on a station store. It writes the results next to the recordings. The [sidecar schema](offline/recording-sidecar.schema.json) gives the values that make a recording ready to decode.
 
 ## Compatibility scope
 
