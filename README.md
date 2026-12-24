@@ -32,6 +32,10 @@ The API snapshot derives from the Greybeard web contract. Guide material comes f
 
 [Delivery examples](delivery.json) distinguish local completion, node/client confirmation, inbox evidence and frame ACK. These are normalized audit labels. Do not put audit identifiers on the air or change SIS framing. Keep unanswered attempts unknown until a matching late result resolves them. Count a replacement transmission as a new attempt.
 
+## Off-line decoder
+
+[Off-line decoder contract](offline/recording-decode.md) defines the built cluster decode path: the [segment schema](offline/recording-segment.schema.json), the record format, the fixed names and the manual flow. The new off-line decoder system is not built and its open questions are listed there.
+
 ## Compatibility scope
 
 The implementation repositories still own their production APIs. At the Phase 0 pins, Phoenix describes status.usage as Object and the web copy defines Usage and UsageSource. [Usage schema](usage.schema.json) describes the typed block when present and permits additive fields. The enclosing field may be absent. Phase 2 resolves both differences in the assembled pair. The historical checkouts retain their original data.
