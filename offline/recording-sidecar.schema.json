@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Alex-Pennington/mARScom-contracts/offline/recording-sidecar.schema.json",
+  "$comment": "Source: mARScom-station commit 16ee8b5c4f, tools/recorded_decode.py, process(). The worker decodes a recording only when its sidecar NAME.json has these two values. The station writes the other keys of the sidecar (for example radio and start_utc); the worker does not require them here, so other keys are permitted.",
+  "title": "Recording sidecar, ready to decode",
+  "type": "object",
+  "required": ["closed", "decode_pending"],
+  "properties": {
+    "closed": {"const": true},
+    "decode_pending": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

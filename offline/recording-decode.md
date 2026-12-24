@@ -1,78 +1,61 @@
-# Off-line decoder contract
+# Off-line decoder contract: the big brain
 
-The off-line decoder decodes a recording after the recording is complete. It does not decode a live signal. It replaces the system that had the name "big brain". The name "off-line decoder" identifies two different things. Do not mix them.
+The off-line decoder decodes a recording after the recording is complete. It does not decode a live signal. This contract is for the big brain: the `gale-recorded-decode` worker on munin.
 
-* **A. The decode path on the cluster.** This path is built. It decoded only synthetic and simulated signals. It did not decode a real recording.
-* **B. The new off-line decoder system.** This system is not built. Only two decisions are made. Refer to the last section.
+Source: mARScom-station, commit 16ee8b5c4f, `tools/recorded_decode.py`. The worker also uses `tools/gale_rx.py` and `tools/rx_events.py`.
 
-The source of A is [greybeard-pi-cluster](https://github.com/Alex-Pennington/greybeard-pi-cluster), commit 0467c88, folder `workloads/mars-suite/recording-decode/`. If the README and the code are different, this contract follows the code.
+The cluster decode path in greybeard-pi-cluster is not the off-line decoder. Alex ruled that it is a wrong path. It is being rolled back.
 
-## A. Input: recording-segment/1
+## Start
 
-One segment has two files. The two files have the same name.
+* A user timer on munin, `gale-recorded-decode@STORE.timer`, starts the worker 3 minutes after boot. It starts the worker again 2 minutes after each run stops.
+* `~/recorded-decode/stores.list` gives one `STORE RADIODIR` pair on each line.
+* The worker runs only when the store is mounted at `/mnt/greybeard-store/STORE`. If the store is not mounted, the worker does nothing.
+* Only one worker runs on each store. Workers on different stores can run at the same time (Alex, 2026-12-11).
 
-* `NAME.wav`: 48 kHz, 16-bit, mono PCM. The file contains only this audio.
-* `NAME.json`: the keys in the table below, and no other keys. Refer to the [schema](recording-segment.schema.json).
+## Input
 
-| Key | Value |
-|---|---|
-| `schema` | `recording-segment/1` |
-| `receiver` | `serial`, `appc` or `appd` |
-| `mode` | The expected mode: 2 to 8 characters, A-Z and 0-9 only (for example `600S`, `3200VL`, `D3S`). Or null |
-| `known` | Null, or a list with one or more items. Each item is `{"generator": "conformance", "seed": N, "bytes": N}`. The list has one item for each burst, in the sequence of transmission. `seed` is an integer, 0 or more. `bytes` is an integer, 1 or more |
-| `signal_s` | The duration of the signal in seconds. A number, 0 or more and less than 1,000,000 |
+* Recordings: `RADIODIR/rec/YYYY-MM-DD/NAME.flac`. `NAME` starts with a letter or a digit. It contains only letters, digits, `.`, `_` and `-`.
+* Sidecar: `NAME.json`, next to the recording. The station writes it.
+* The worker decodes a recording only if the sidecar has `closed` set to `true` and `decode_pending` set to the SHA-256 of the recording. Refer to the [sidecar schema](recording-sidecar.schema.json).
+* Live events: `modem-rx/`, next to `RADIODIR`. The worker compares the recording with these live decodes.
 
-The description does not contain a time, a location or a frequency. The `conformance` data is `numpy.random.Generator(PCG64(seed)).bytes(bytes)`. The decoder only records `mode`. Each receiver finds the mode itself. Some serial modes and Appendix C modes have the same name. `receiver` identifies which one it is.
+The worker refuses a recording in these conditions:
 
-The decoder refuses a description that has a different key, a missing key or an incorrect value. In that condition, the decoder writes no record and exits with code 2.
+* The SHA-256 of the file does not agree with `decode_pending`.
+* The file changes during the decode.
+* The recording or the sidecar is a symbolic link.
+* The file is on a different file system from the store.
 
-## A. Output: recording-decode/1
+## Decode
 
-The decoder writes one text file for each segment. Each line is `KEY VALUE`. The file contains no audio. The file contains the received bits. Thus the file is as private as the recording.
+* The worker copies the recording into a private scratch folder on munin (mode 0700). The scratch folder must not be in `/tmp`, `/var/tmp` or `/dev/shm`.
+* It uses the binaries `m110a_rx`, `m110d_rx`, `appc_rx` and `ale-rx`.
+* It uses the profile `wide-110a-wid10-v2`. It tries the frequency offsets 0, then ±25 Hz to ±200 Hz in steps of 25 Hz.
+* Before it opens the queue, it tests the decoders on one second of silence.
+* One decode can run for a maximum of one hour.
 
-1. Head: `format`, `task_id`, `segment`, `input_sha256`, `receiver`, `receiver_sha256`, `modem_commit`, `machine`, `expected_mode`, `signal_s`, `length_s`. Then the known data: `known none`, or one `known N conformance seed S bytes B` line for each burst.
-2. For each received burst, `burst N`: `start_s`, `end_s`, `mode`, `eom`, the lines of the receiver after `rx.`, and `bits COUNT HEX`. If there is known data, also `known_burst`, `compared`, `wrong`, `missing` and `extra`. If there is no known data, the line `no error count`.
-3. For each `lost N`: a burst that was transmitted but not received. All bits of this burst are missing.
-4. For each `unread N`: a signal that the receiver found but did not read as a burst.
-5. `total`, then `cpu_s`, then `peak_mib` and its source, then `end`.
+## Output
 
-The decoder matches the received bursts to the transmitted bursts in sequence. It selects the match that gives the smallest total of wrong, missing and extra bits. It counts each bit by its position from the first bit. Exit code 0 means that the decoder wrote a record. This is true for all decode results. Exit code 2 means that the decoder wrote no record.
+The worker writes into `RADIODIR/captures/`, on the same store:
 
-## A. Fixed names
+* `NAME.modems.json`: the listing. It contains `recording_sha256`, `profile`, the verdicts, `artifacts`, `live_only` and `modem_binary_sha256`.
+* `NAME.recorded.results.json`, `NAME.recorded.ale-hard.jsonl` and `NAME.recorded.ale-soft.jsonl`. The worker copies each file and checks its SHA-256. The listing gives the SHA-256 and the size of each file in `artifacts`.
 
-Alex ruled that these names do not change. The registry and the receipts use them.
+Each verdict has the source `recording`. If a live observation has the same waveform, mode and SHA-256, the verdict also has the source `live`. Live observations with no match go into `live_only`.
 
-* The folder `workloads/mars-suite/recording-decode/`, with `decode_task.py`, `tools/cut.py` and `tools/pack.py`.
-* The demonstration jobs `mars-suite/recording-decode-arm64` and `mars-suite/recording-decode-x86`.
-* The packed jobs `mars-suite/recording-segments-{arm64,x86}-N`. N is 1 to 99. The tasks are `seg/000001` and higher.
+* An empty recording gets a listing with no decodes and the note `no audio was written`.
+* If a listing exists with the same SHA-256 and the profile `wide-110a-v1` or `wide-110a-wid10-v2`, the worker skips the recording.
+* If a different listing exists, the worker does not write. It defers the recording.
 
-The modem commit in the record is the current value. It is not a fixed value. It changes with each bundle.
+## Exit codes
 
-## A. Flow
+* 0: the worker did all recordings.
+* 1: the worker deferred one or more recordings, or it stopped.
+* If a decoder binary fails, the worker stops the queue. It tells the operator to deploy the binary again with `scripts/deploy_recorded_decode.sh`.
 
-A person does each step manually.
+## Not decided
 
-1. Use `cut.py` to cut a recording into segments.
-2. Use `pack.py` to put segments and the decoder bundle into jobs. `pack.py` shows the commands.
-3. The cluster agent registers, stages and queues the jobs.
-4. The records go into the `results/` folder of the job on the controller.
+Alex decided that the new off-line decoder uses the modified `tools/bigbrain.py` and `verification/bigbrain_queue.py` of mARScom-station. It is private and local, on the NAS. It is not built. When it is built, write its contract here.
 
-No program finds recordings automatically. No program writes a result next to a recording. Do not put a recording into a public bundle, into CI or into Git.
-
-## B. Not built and not decided
-
-Decided:
-
-* B is the modified `tools/bigbrain.py` and `verification/bigbrain_queue.py` of mARScom-station.
-* B is private and local. It keeps its data and its reports in a work folder on the local NAS. Its recordings, results and reports do not go to GitHub.
-* The public node map does not show the off-line decoder until B is built and its contract is complete (Alex, 2026-12-24).
-
-Not decided:
-
-* The input of B. The BIGBRAIN v3 manifest can stay, change or become segments.
-* The output of B.
-* Which program finds the closed recordings.
-* Which program queues them.
-* If B writes a result next to the recording.
-
-The flow of A is not the design of B.
+The public node map does not show the off-line decoder until the new system is built and its contract is complete (Alex, 2026-12-24).
