@@ -48,4 +48,4 @@ An STE card with a current mark that the server cannot parse is not served: `lan
 
 ## The STE card set
 
-The STE cards go in `guide/ste/<ID>.page` in Apps, and their copies go in `src/core/core-guide/ste/<ID>.page` in Web. `v1/guide-ste.sha256` pins them in the format of [guide.sha256](guide.sha256). The file is not here yet, because Apps has no STE cards. It lands with [mARScom-apps#13](https://github.com/Alex-Pennington/mARScom-apps/issues/13). Until then [the gate](../check.py) refuses STE cards in either tree, and with the file it requires both trees to match it.
+The STE cards go in `guide/ste/<ID>.page` in Apps, and their copies go in `src/core/core-guide/ste/<ID>.page` in Web. [guide-ste.sha256](guide-ste.sha256) pins them in the format of [guide.sha256](guide.sha256), and [the gate](../check.py) requires both trees to match it.
