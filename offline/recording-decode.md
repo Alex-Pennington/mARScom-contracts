@@ -65,6 +65,7 @@ Decided:
 
 * It is the modified `tools/bigbrain.py` and `verification/bigbrain_queue.py` of mARScom-station.
 * It stays private and local. Storage and reporting are in a work folder on the local NAS. Its recordings, results and reports do not go to GitHub.
+* The public node map shows none of the off-line decoder until B is built and its contract is settled (Alex, 2026-12-24).
 
 Not decided:
 
@@ -73,6 +74,5 @@ Not decided:
 * Who finds closed recordings.
 * Who queues them.
 * Any write-back beside the recording.
-* Whether the public node map may show it at all, even as roles. Alex decides.
 
 Do not read A's flow as B's design.
