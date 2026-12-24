@@ -1,0 +1,144 @@
+name: verify guide fields (temporary, never merged)
+on:
+  push:
+    branches: [verify/guide-fields-7]
+env:
+  BASE: 64a99c6
+  HEAD_REV: c54a55011a578a84ba6a7af507c52c59cd8fbcdc
+  APPS: 4e995bfba73926156f67c17e402ee884b4362af0
+  WEB: 3ed9acce7cdf837b2c92a0fddb2340252800cb83
+  NETWORK: 2305dfa7c5c5d828a21d0a29cf230aaf96b6f9e3
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: mARScom-contracts, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install 'jsonschema>=4,<5'
+      - name: branch tests
+        run: |
+          cd mARScom-contracts && git checkout -q $HEAD_REV
+          python3 -B -m unittest discover -v
+      - name: new tests on the base tree must fail
+        run: |
+          cd mARScom-contracts && git checkout -q $BASE
+          git checkout -q $HEAD_REV -- test_contracts.py test_phase2.py
+          for t in test_contracts.Contracts.test_guide_contract test_contracts.Contracts.test_guide_vectors test_phase2; do
+            if python3 -B -m unittest $t > out.txt 2>&1; then echo "UNEXPECTED PASS $t"; exit 1; fi
+            echo "== fails as expected: $t"; tail -12 out.txt
+          done
+          git checkout -q $HEAD_REV -- check.py
+          if python3 -B -m unittest test_phase2 > out.txt 2>&1; then echo "UNEXPECTED PASS stage"; exit 1; fi
+          echo "== fails without copy_pages"; tail -8 out.txt
+  gate:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: {variant: [base, branch, adopted]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: mARScom-contracts, fetch-depth: 0}
+      - uses: actions/checkout@v4
+        with: {repository: Alex-Pennington/greybeard-ale-public, ref: 9e790b613d5d88330b50681082e6b70f83ca57d8, path: G, fetch-depth: 0}
+      - uses: actions/checkout@v4
+        with: {repository: Alex-Pennington/phoenix_nest_mars, ref: f1e2d4024907cf46389875acc77d6846b5e70cc2, path: P, fetch-depth: 0}
+      - uses: actions/checkout@v4
+        with: {repository: Alex-Pennington/mARScom-apps, ref: '${{ env.APPS }}', path: mARScom-apps}
+      - uses: actions/checkout@v4
+        with: {repository: Alex-Pennington/mARScom-web, ref: '${{ env.WEB }}', path: mARScom-web}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: gate
+        env: {V: '${{ matrix.variant }}'}
+        run: |
+          rev=$HEAD_REV; [ $V = base ] && rev=$BASE
+          git -C mARScom-contracts checkout -q $rev
+          (cd mARScom-web && npm ci --silent)
+          if [ $V = adopted ]; then (cd mARScom-web && node scripts/core-api.mjs sync ../mARScom-contracts); fi
+          cd mARScom-contracts
+          rc=0; python3 -B stage.py ../G ../P ../mARScom-apps ../mARScom-web ../pair > ../stage.txt 2>&1 || rc=$?
+          tail -15 ../stage.txt; echo "RESULT stage+check $V: $rc"
+          if [ $V = adopted ]; then
+            [ $rc = 0 ]
+            mkdir -p ../pair/P/src/appliance-core/guide/ste ../pair/G/apps/gale-web/src/core/core-guide/ste
+            for d in ../pair/P/src/appliance-core/guide/ste ../pair/G/apps/gale-web/src/core/core-guide/ste; do printf 'card\n' > $d/MAIN.page; done
+            if python3 -B check.py ../pair/G ../pair/P > ../no-pin.txt 2>&1; then echo UNEXPECTED PASS; exit 1; fi
+            echo "RESULT unpinned STE cards refused:"; tail -2 ../no-pin.txt
+            (cd ../pair/P/src/appliance-core/guide/ste && sha256sum MAIN.page) > v1/guide-ste.sha256
+            python3 -B check.py ../pair/G ../pair/P | tail -2
+            printf 'other\n' > ../pair/G/apps/gale-web/src/core/core-guide/ste/MAIN.page
+            if python3 -B check.py ../pair/G ../pair/P > ../drift.txt 2>&1; then echo UNEXPECTED PASS; exit 1; fi
+            echo "RESULT drifted STE card refused:"; tail -2 ../drift.txt
+          fi
+  web:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: {variant: [base, branch, adopted]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: mARScom-contracts, fetch-depth: 0}
+      - uses: actions/checkout@v4
+        with: {repository: Alex-Pennington/mARScom-web, ref: '${{ env.WEB }}', path: mARScom-web}
+      - uses: actions/checkout@v4
+        with: {repository: Alex-Pennington/mARScom-apps, ref: '${{ env.APPS }}', path: mARScom-apps}
+      - uses: actions/checkout@v4
+        with: {repository: Alex-Pennington/mARScom-station, path: mARScom-station}
+      - uses: actions/checkout@v4
+        with: {repository: Alex-Pennington/mARScom-link, path: mARScom-link}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: web checks
+        env: {V: '${{ matrix.variant }}'}
+        run: |
+          rev=$HEAD_REV; [ $V = base ] && rev=$BASE
+          git -C mARScom-contracts checkout -q $rev
+          cd mARScom-web && npm ci --silent
+          run() { n=$1; shift; rc=0; "$@" > ../$n.txt 2>&1 || rc=$?; echo "RESULT $V $n: $rc"; tail -30 ../$n.txt; }
+          if [ $V = adopted ]; then
+            npm run core-api:sync -- ../mARScom-contracts
+            git diff --stat
+            run vitest-contract-before-test-edit npx vitest run src/core/core-api.test.ts
+            sed -i "s/^\(    \)expect(breaks).toEqual(\[\]);/\1for (const cmd of ['guide_list', 'guide_start']) ask({ cmd });\n\1ask({ cmd: 'guide_get', id: 'MAIN' });\n\1ask({ cmd: 'guide_help', screen: 'MAIN' });\n&/" src/core/core-api.test.ts
+          fi
+          run core-api-check npm run core-api:check -- ../mARScom-contracts
+          run core-guide-check npm run core-guide:check -- ../mARScom-apps
+          run testids node scripts/gen-testids.mjs check
+          run build npm run build
+          run vitest npm test -- --maxWorkers=1
+  apps:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: {variant: [base, branch, adopted]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: mARScom-contracts, fetch-depth: 0}
+      - uses: actions/checkout@v4
+        with: {repository: Alex-Pennington/mARScom-apps, ref: '${{ env.APPS }}', path: mARScom-apps}
+      - uses: actions/checkout@v4
+        with: {repository: Alex-Pennington/mARScom-network, ref: '${{ env.NETWORK }}', path: mARScom-network}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libsqlite3-dev libssl-dev libexpat1-dev zlib1g-dev > /dev/null
+      - name: appliance
+        env: {V: '${{ matrix.variant }}'}
+        run: |
+          rev=$HEAD_REV; [ $V = base ] && rev=$BASE
+          git -C mARScom-contracts checkout -q $rev
+          python3 -B mARScom-apps/assemble.py mARScom-network mARScom-contracts src
+          if [ $V = adopted ]; then
+            python3 - <<'PY'
+          p = 'src/tests/test_core_api.cpp'
+          s = open(p).read()
+          a = '    for (auto& [name, entry] : c.commands->obj) {\n        if (!entry.get("reply"))'
+          assert s.count(a) == 1
+          calls = ['"cmd":"guide_list"', '"cmd":"guide_start"', '"cmd":"guide_get","id":"MAIN"', '"cmd":"guide_help","screen":"MAIN"']
+          s = s.replace(a, ''.join('    sample(a, R"({%s})");\n' % c for c in calls) + a)
+          open(p, 'w').write(s)
+          PY
+          fi
+          cmake -S src -B build -DCMAKE_BUILD_TYPE=Release > cmake.txt
+          cmake --build build -j4 > build.txt 2>&1 || { tail -40 build.txt; exit 1; }
+          rc=0; ctest --test-dir build -j2 --output-on-failure > ctest.txt 2>&1 || rc=$?
+          echo "RESULT $V ctest: $rc"; grep -E 'tests passed|tests failed|Failed|\*\*\*|contract break|no ok reply|declares ' ctest.txt | head -40; tail -15 ctest.txt
