@@ -4,7 +4,7 @@ The off-line decoder decodes a recording after the recording is complete. It doe
 
 Source: mARScom-station, commit 16ee8b5c4f, `tools/recorded_decode.py`. The worker also uses `tools/gale_rx.py` and `tools/rx_events.py`.
 
-The cluster decode path in greybeard-pi-cluster is not the off-line decoder. Alex ruled that it is a wrong path. It is being rolled back.
+The cluster has no role in the off-line decoder. Alex ruled that the cluster decode path is a wrong path. greybeard-pi-cluster removed it (main 7b9a1b8, ENGINEERING_LOG.md, 2026-12-24).
 
 ## Start
 
@@ -54,6 +54,6 @@ Each verdict has the source `recording`. If a live observation has the same wave
 * 1: the worker deferred one or more recordings, or it stopped.
 * If a decoder binary fails, the worker stops the queue. It tells the operator to deploy the binary again with `scripts/deploy_recorded_decode.sh`.
 
-## Not decided
+## Cancelled
 
-Alex decided that the new off-line decoder uses the modified `tools/bigbrain.py` and `verification/bigbrain_queue.py` of mARScom-station. It is private and local. Its data stays in a local work folder. It is not built. When it is built, write its contract here.
+Alex cancelled the newer system (`tools/bigbrain.py` and `verification/bigbrain_queue.py` of mARScom-station), because it was not built to interface with the appliance (greybeard-pi-cluster ENGINEERING_LOG.md, 2026-12-24). This worker is the off-line decoder.
