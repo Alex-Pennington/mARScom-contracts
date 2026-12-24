@@ -55,7 +55,7 @@ endif()"""
         # Require complete child snapshots, including all original pages.
         copy_pages(source, target)
     for name in ["core/core-api.json", "core/core-api.gen.ts",
-                 "sheet-render.tags.classic.json", "sheet-render.tags.new.json"]:
+                 "sheet-render.tags.new.json"]:
         shutil.copyfile(web / "src" / name, browser / name)
     check(destination / "G", destination / "P")
 
