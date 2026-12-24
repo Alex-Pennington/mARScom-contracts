@@ -1,78 +1,78 @@
 # Off-line decoder contract
 
-The off-line decoder decodes recordings after they are finished. It is not real-time signal processing. It replaces what was called the big brain. The name covers two things. Keep them apart.
+The off-line decoder decodes a recording after the recording is complete. It does not decode a live signal. It replaces the system that had the name "big brain". The name "off-line decoder" identifies two different things. Do not mix them.
 
-* **A. The decode path on the cluster: built.** Run on synthetic and simulated signals only. No real recording has been decoded.
-* **B. The new off-line decoder system: not built.** Only two decisions exist (see the end).
+* **A. The decode path on the cluster.** This path is built. It decoded only synthetic and simulated signals. It did not decode a real recording.
+* **B. The new off-line decoder system.** This system is not built. Only two decisions are made. Refer to the last section.
 
-Source of A: [greybeard-pi-cluster](https://github.com/Alex-Pennington/greybeard-pi-cluster), commit 0467c88, folder `workloads/mars-suite/recording-decode/`. Where its README and its code differ, this contract follows the code.
+The source of A is [greybeard-pi-cluster](https://github.com/Alex-Pennington/greybeard-pi-cluster), commit 0467c88, folder `workloads/mars-suite/recording-decode/`. If the README and the code are different, this contract follows the code.
 
 ## A. Input: recording-segment/1
 
-One segment is two files with the same name.
+One segment has two files. The two files have the same name.
 
-* `NAME.wav`: 48 kHz, 16-bit, mono PCM. Nothing else in the file.
-* `NAME.json`: exactly the keys below. [Schema](recording-segment.schema.json).
+* `NAME.wav`: 48 kHz, 16-bit, mono PCM. The file contains only this audio.
+* `NAME.json`: the keys in the table below, and no other keys. Refer to the [schema](recording-segment.schema.json).
 
 | Key | Value |
 |---|---|
 | `schema` | `recording-segment/1` |
 | `receiver` | `serial`, `appc` or `appd` |
-| `mode` | expected mode, 2 to 8 characters of A-Z and 0-9 (`600S`, `3200VL`, `D3S`), or null |
-| `known` | null, or a non-empty list with one `{"generator": "conformance", "seed": N, "bytes": N}` per burst, in the order sent. `seed` is an integer of 0 or more, `bytes` an integer of 1 or more |
-| `signal_s` | seconds of signal, a number from 0 up to but not including 1,000,000 |
+| `mode` | The expected mode: 2 to 8 characters, A-Z and 0-9 only (for example `600S`, `3200VL`, `D3S`). Or null |
+| `known` | Null, or a list with one or more items. Each item is `{"generator": "conformance", "seed": N, "bytes": N}`. The list has one item for each burst, in the sequence of transmission. `seed` is an integer, 0 or more. `bytes` is an integer, 1 or more |
+| `signal_s` | The duration of the signal in seconds. A number, 0 or more and less than 1,000,000 |
 
-Nothing in it says when, where or on which frequency. `conformance` data is `numpy.random.Generator(PCG64(seed)).bytes(bytes)`. `mode` is only recorded: each receiver finds the mode by itself. `receiver` tells a serial mode from an Appendix C mode of the same name.
+The description does not contain a time, a location or a frequency. The `conformance` data is `numpy.random.Generator(PCG64(seed)).bytes(bytes)`. The decoder only records `mode`. Each receiver finds the mode itself. Some serial modes and Appendix C modes have the same name. `receiver` identifies which one it is.
 
-The decoder refuses a description with other keys, a missing key or a value outside the table. It writes no record then and exits 2.
+The decoder refuses a description that has a different key, a missing key or an incorrect value. In that condition, the decoder writes no record and exits with code 2.
 
 ## A. Output: recording-decode/1
 
-One text file per segment. `KEY VALUE` lines, no audio. It holds the received bits, so it is as private as the recording.
+The decoder writes one text file for each segment. Each line is `KEY VALUE`. The file contains no audio. The file contains the received bits. Thus the file is as private as the recording.
 
-1. Head: `format`, `task_id`, `segment`, `input_sha256`, `receiver`, `receiver_sha256`, `modem_commit`, `machine`, `expected_mode`, `signal_s`, `length_s`, then the known data (`known none` or one `known N conformance seed S bytes B` line per burst).
-2. Each `burst N`: `start_s`, `end_s`, `mode`, `eom`, the receiver's own lines behind `rx.`, and `bits COUNT HEX`. With known data also `known_burst`, `compared`, `wrong`, `missing`, `extra`. Without it the line `no error count`.
-3. Each `lost N`: a burst sent and not received. All its bits are missing.
-4. Each `unread N`: something the receiver detected and did not read as a burst.
-5. `total`, then `cpu_s`, `peak_mib` and its source, then `end`.
+1. Head: `format`, `task_id`, `segment`, `input_sha256`, `receiver`, `receiver_sha256`, `modem_commit`, `machine`, `expected_mode`, `signal_s`, `length_s`. Then the known data: `known none`, or one `known N conformance seed S bytes B` line for each burst.
+2. For each received burst, `burst N`: `start_s`, `end_s`, `mode`, `eom`, the lines of the receiver after `rx.`, and `bits COUNT HEX`. If there is known data, also `known_burst`, `compared`, `wrong`, `missing` and `extra`. If there is no known data, the line `no error count`.
+3. For each `lost N`: a burst that was transmitted but not received. All bits of this burst are missing.
+4. For each `unread N`: a signal that the receiver found but did not read as a burst.
+5. `total`, then `cpu_s`, then `peak_mib` and its source, then `end`.
 
-Received bursts are matched to sent ones in order so that wrong, missing and extra bits are fewest. Counting is by position from the first bit. Exit 0 means a record was written, whatever was decoded. Exit 2 means none.
+The decoder matches the received bursts to the transmitted bursts in sequence. It selects the match that gives the smallest total of wrong, missing and extra bits. It counts each bit by its position from the first bit. Exit code 0 means that the decoder wrote a record. This is true for all decode results. Exit code 2 means that the decoder wrote no record.
 
 ## A. Fixed names
 
-Alex ruled that these keep their names because the registry and the receipts use them.
+Alex ruled that these names do not change. The registry and the receipts use them.
 
-* Folder `workloads/mars-suite/recording-decode/`, with `decode_task.py`, `tools/cut.py` and `tools/pack.py`.
-* Demonstration jobs `mars-suite/recording-decode-arm64` and `mars-suite/recording-decode-x86`.
-* Packed jobs `mars-suite/recording-segments-{arm64,x86}-N`, N from 1 to 99, tasks `seg/000001` onward.
+* The folder `workloads/mars-suite/recording-decode/`, with `decode_task.py`, `tools/cut.py` and `tools/pack.py`.
+* The demonstration jobs `mars-suite/recording-decode-arm64` and `mars-suite/recording-decode-x86`.
+* The packed jobs `mars-suite/recording-segments-{arm64,x86}-N`. N is 1 to 99. The tasks are `seg/000001` and higher.
 
-The modem commit in the record is the current value, not a fixed one. It changes with each bundle.
+The modem commit in the record is the current value. It is not a fixed value. It changes with each bundle.
 
 ## A. Flow
 
-By hand. A person runs each step.
+A person does each step manually.
 
-1. `cut.py` cuts a recording into segments.
-2. `pack.py` packs segments and the decoder bundle into jobs and prints the commands.
+1. Use `cut.py` to cut a recording into segments.
+2. Use `pack.py` to put segments and the decoder bundle into jobs. `pack.py` shows the commands.
 3. The cluster agent registers, stages and queues the jobs.
-4. Records land in the job's `results/` on the controller.
+4. The records go into the `results/` folder of the job on the controller.
 
-Nothing finds recordings by itself. Nothing writes a result back beside a recording. Never put a recording into a public bundle, CI or Git.
+No program finds recordings automatically. No program writes a result next to a recording. Do not put a recording into a public bundle, into CI or into Git.
 
-## B. Not built. Not decided
+## B. Not built and not decided
 
 Decided:
 
-* It is the modified `tools/bigbrain.py` and `verification/bigbrain_queue.py` of mARScom-station.
-* It stays private and local. Storage and reporting are in a work folder on the local NAS. Its recordings, results and reports do not go to GitHub.
-* The public node map shows none of the off-line decoder until B is built and its contract is settled (Alex, 2026-12-24).
+* B is the modified `tools/bigbrain.py` and `verification/bigbrain_queue.py` of mARScom-station.
+* B is private and local. It keeps its data and its reports in a work folder on the local NAS. Its recordings, results and reports do not go to GitHub.
+* The public node map does not show the off-line decoder until B is built and its contract is complete (Alex, 2026-12-24).
 
 Not decided:
 
-* Its input: whether the BIGBRAIN v3 manifest stays, changes or is turned into segments.
-* Its output.
-* Who finds closed recordings.
-* Who queues them.
-* Any write-back beside the recording.
+* The input of B. The BIGBRAIN v3 manifest can stay, change or become segments.
+* The output of B.
+* Which program finds the closed recordings.
+* Which program queues them.
+* If B writes a result next to the recording.
 
-Do not read A's flow as B's design.
+The flow of A is not the design of B.

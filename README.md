@@ -34,7 +34,7 @@ The API snapshot derives from the Greybeard web contract. Guide material comes f
 
 ## Off-line decoder
 
-[Off-line decoder contract](offline/recording-decode.md) defines the built cluster decode path: the [segment schema](offline/recording-segment.schema.json), the record format, the fixed names and the manual flow. The new off-line decoder system is not built and its open questions are listed there.
+[Off-line decoder contract](offline/recording-decode.md) defines the decode path on the cluster. This path is built. The contract gives the [segment schema](offline/recording-segment.schema.json), the record format, the fixed names and the manual flow. The new off-line decoder system is not built. The contract lists its open items.
 
 ## Compatibility scope
 
