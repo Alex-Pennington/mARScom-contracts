@@ -1,0 +1,36 @@
+# TEMPORARY: verification on a scratch branch. Never part of a pull request.
+name: verify-ports-contracts
+on: { push: { branches: [verify/ports-from-table] } }
+permissions: { contents: read }
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: sources
+        run: |
+          pip install -q 'jsonschema>=4,<5'
+          for r in contracts apps web; do git clone -q https://github.com/Alex-Pennington/mARScom-$r.git $r; done
+          git clone -q https://github.com/Alex-Pennington/greybeard-ale-public.git G
+          git clone -q https://github.com/Alex-Pennington/phoenix_nest_mars.git P
+          for r in G P; do
+            t=$(python3 -c "import sys; sys.path.insert(0,'contracts'); from stage import TREES; print(TREES['$r'])")
+            c=$(git -C $r log --all --format='%H %T' | awk -v t=$t '$2==t {print $1; exit}')
+            test -n "$c"; git -C $r checkout -q $c; echo "$r $c"
+          done
+          (cd web && git checkout -q origin/feat/ports-from-table && npm ci --silent)
+      - name: unit tests
+        run: cd contracts && git checkout -q origin/feat/ports-from-table && python3 -B -m unittest discover 2>&1 | tail -5
+      - name: gate, branch pins against branch cards
+        run: |
+          git -C apps checkout -q origin/feat/ports-from-table
+          python3 -B contracts/stage.py G P apps web pair
+          echo "gate passes"
+      - name: gate, branch pins against main cards (must fail)
+        run: |
+          git -C apps checkout -q origin/main; git -C web checkout -q origin/main
+          if python3 -B contracts/stage.py G P apps web pair2 > o.txt 2>&1; then echo UNEXPECTED PASS; exit 1; fi
+          echo "refused as expected:"; tail -3 o.txt
