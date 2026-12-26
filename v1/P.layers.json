@@ -1,5 +1,8 @@
 {
   "allowed_external_includes": {
+    "acp126.cpp": [
+      "msg_form.h"
+    ],
     "acp127.cpp": [
       "msg_form.h"
     ],
@@ -111,6 +114,7 @@
       "gale_key.h",
       "json.h",
       "mars_import.h",
+      "msg_form.h",
       "services.h",
       "table.h"
     ],
@@ -345,6 +349,7 @@
       "table.h"
     ],
     "msg_form.h": [
+      "acp126.h",
       "acp127.h"
     ],
     "ops.cpp": [
@@ -481,6 +486,7 @@
     "codress.h": "SEC",
     "compose.cpp": "MSG",
     "compose.h": "MSG",
+    "compose_form.h": "MSG",
     "config.cpp": "RUNTIME",
     "config.h": "RUNTIME",
     "core.cpp": "QUEUE",
