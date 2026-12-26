@@ -486,6 +486,7 @@
     "codress.h": "SEC",
     "compose.cpp": "MSG",
     "compose.h": "MSG",
+    "compose_form.h": "MSG",
     "config.cpp": "RUNTIME",
     "config.h": "RUNTIME",
     "core.cpp": "QUEUE",
