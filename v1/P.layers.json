@@ -1,5 +1,8 @@
 {
   "allowed_external_includes": {
+    "acp127.cpp": [
+      "msg_form.h"
+    ],
     "ale_api.cpp": [
       "api_audio.h",
       "api_channels.h",
@@ -146,6 +149,7 @@
       "forms.h",
       "json.h",
       "keys.h",
+      "msg_form.h",
       "net.h",
       "ops.h",
       "parts.h",
@@ -208,6 +212,9 @@
     "cipher_slot.h": [
       "../sdk/pna_cipher.h"
     ],
+    "codress.cpp": [
+      "msg_form.h"
+    ],
     "compose.cpp": [
       "acp126.h",
       "acp127.h",
@@ -258,6 +265,9 @@
     "core_startup.cpp": [
       "compose.h",
       "services.h"
+    ],
+    "digest.cpp": [
+      "msg_form.h"
     ],
     "first_start.cpp": [
       "frame.h"
@@ -333,6 +343,9 @@
     ],
     "mars_import.h": [
       "table.h"
+    ],
+    "msg_form.h": [
+      "acp127.h"
     ],
     "ops.cpp": [
       "channels.h",
@@ -513,6 +526,8 @@
     "mars_import.cpp": "NET",
     "mars_import.h": "NET",
     "modem.h": "ADAPTER",
+    "msg_form.cpp": "MSG",
+    "msg_form.h": "MSG",
     "net.cpp": "RUNTIME",
     "net.h": "RUNTIME",
     "ops.cpp": "LOG",
