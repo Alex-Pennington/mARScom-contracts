@@ -42,3 +42,7 @@ The API snapshot derives from the Greybeard web contract. Guide material comes f
 The implementation repositories still own their production APIs. At the Phase 0 pins, Phoenix describes status.usage as Object and the web copy defines Usage and UsageSource. [Usage schema](usage.schema.json) describes the typed block when present and permits additive fields. The enclosing field may be absent. Phase 2 resolves both differences in the assembled pair. The historical checkouts retain their original data.
 
 Use Python 3 with jsonschema 4.x and run `python3 test_contracts.py`. The audit runner validates every observation. Version incompatible changes separately and retain the contract commit with each measurement.
+
+## Checks on a pull request
+
+Every pull request and push to main starts the `suite` workflow. It assembles the suite from the index pins with your commit in place of this repository's pin, and runs what `tools/harness.py select` picks for the changed paths. Contracts changes always run the contracts gate, the core ctest and the Web API and guide copy checks. A check that fails runs again on the base commit: only a failure the base does not have turns the run red, and the others are listed by name as KNOWN. A change that needs a second repository names it in the pull request body, for example `Suite-With: mARScom-contracts@pull/12`. To run one part by hand, see [Pull requests in the harness guide](https://github.com/Alex-Pennington/mARScom-station/blob/main/docs/harness.md#pull-requests).
