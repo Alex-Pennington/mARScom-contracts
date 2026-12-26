@@ -6,6 +6,9 @@
     "acp127.cpp": [
       "msg_form.h"
     ],
+    "acp201.cpp": [
+      "msg_form.h"
+    ],
     "ale_api.cpp": [
       "api_audio.h",
       "api_channels.h",
@@ -194,6 +197,7 @@
       "crypto.h",
       "frame.h",
       "keys.h",
+      "msg_form.h",
       "received.h",
       "sqlite_stmt.h"
     ],
@@ -243,6 +247,7 @@
       "compose.h",
       "crypto.h",
       "filemsg.h",
+      "msg_form.h",
       "ops.h",
       "parts.h",
       "received.h",
@@ -347,6 +352,9 @@
     ],
     "mars_import.h": [
       "table.h"
+    ],
+    "msg_form.cpp": [
+      "services.h"
     ],
     "msg_form.h": [
       "acp126.h",
