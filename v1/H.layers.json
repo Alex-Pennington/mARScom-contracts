@@ -68,6 +68,7 @@
   "tools/proofs_check.py": "BENCH",
   "tools/proofs_report.py": "BENCH",
   "tools/rlsu_leg.py": "STEP",
+  "tools/run_record.py": "RECORD",
   "tools/scan_services_leg.py": "STEP",
   "tools/standing_leg.py": "STEP",
   "tools/station_read.py": "API",
