@@ -194,6 +194,7 @@
       "crypto.h",
       "frame.h",
       "keys.h",
+      "msg_form.h",
       "received.h",
       "sqlite_stmt.h"
     ],
@@ -243,6 +244,7 @@
       "compose.h",
       "crypto.h",
       "filemsg.h",
+      "msg_form.h",
       "ops.h",
       "parts.h",
       "received.h",
@@ -347,6 +349,10 @@
     ],
     "mars_import.h": [
       "table.h"
+    ],
+    "msg_form.cpp": [
+      "acp201.h",
+      "services.h"
     ],
     "msg_form.h": [
       "acp126.h",
