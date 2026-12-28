@@ -29,6 +29,7 @@
       "station_view.h"
     ],
     "ale_host.h": [
+      "emcon.h",
       "gale_key.h",
       "services.h"
     ],
@@ -202,6 +203,9 @@
       "service_cipher.h",
       "sqlite_stmt.h"
     ],
+    "bbs.h": [
+      "emcon.h"
+    ],
     "bundle.cpp": [
       "compose.h",
       "crypto.h",
@@ -279,6 +283,9 @@
     ],
     "digest.cpp": [
       "msg_form.h"
+    ],
+    "emcon.cpp": [
+      "sha256.h"
     ],
     "first_start.cpp": [
       "frame.h"
@@ -512,6 +519,8 @@
     "crypto.h": "SEC",
     "digest.cpp": "SEC",
     "digest.h": "SEC",
+    "emcon.cpp": "LINK",
+    "emcon.h": "LINK",
     "filemsg.cpp": "FILE",
     "filemsg.h": "FILE",
     "first_start.cpp": "RUNTIME",
