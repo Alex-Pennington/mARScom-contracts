@@ -72,6 +72,7 @@
       "keys.h",
       "ops.h",
       "parts.h",
+      "service_cipher.h",
       "settings.h",
       "station_view.h"
     ],
@@ -97,6 +98,7 @@
       "json.h",
       "keys.h",
       "ops.h",
+      "service_cipher.h",
       "sqlite_stmt.h",
       "store.h"
     ],
@@ -160,6 +162,7 @@
       "received.h",
       "records.h",
       "s5066_client.h",
+      "service_cipher.h",
       "settings.h",
       "station.h",
       "station_view.h",
@@ -196,6 +199,7 @@
       "keys.h",
       "msg_form.h",
       "received.h",
+      "service_cipher.h",
       "sqlite_stmt.h"
     ],
     "bundle.cpp": [
@@ -250,6 +254,7 @@
       "received.h",
       "route.h",
       "s5066_client.h",
+      "service_cipher.h",
       "settings.h",
       "sha256.h",
       "station_view.h"
@@ -387,6 +392,10 @@
     "s5066_client.h": [
       "modem.h"
     ],
+    "service_cipher.cpp": [
+      "msg_form.h",
+      "services.h"
+    ],
     "services.cpp": [
       "json.h"
     ],
@@ -419,6 +428,7 @@
       "loopback_modem.h",
       "ops.h",
       "received.h",
+      "service_cipher.h",
       "station.h"
     ],
     "training.h": [
@@ -560,6 +570,8 @@
     "s5066_client.h": "SIS",
     "services.cpp": "NET",
     "services.h": "NET",
+    "service_cipher.cpp": "SEC",
+    "service_cipher.h": "SEC",
     "settings.cpp": "RUNTIME",
     "settings.h": "RUNTIME",
     "sha1.cpp": "SEC",
