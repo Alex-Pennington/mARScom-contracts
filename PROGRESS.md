@@ -32,3 +32,17 @@ Session: tyr-nodemap-marscom-contracts-orchestrator-1224-0952
 - Next: no follow-up issues. Alex decides what happens to the contract.
 - Sessions started: none. The off-line decode work and the cluster plan belong to `tyr-lead-ale-public-orchestrator-1224-1532` and `tyr-pi-cluster-orchestrator-1224-1456`, which other sessions started. This session sent each one a message only. The cluster agent acked that it stopped the plan.
 - Tokens: not recorded. `~/claude-doctor/tools/weekly-tokens.py` is missing: "No such file or directory".
+
+## 2026-12-31
+
+Session: tyr-mARScom-keytags-1231-1040
+
+- Changed: no contract file and no code. The design review of the key tags with Alex is in a comment on issue 26. Issue 26 and mARScom-web issue 60 have new titles and texts. mARScom-apps issue 70 is closed as not planned.
+- Alex's rulings this session:
+  - The lights and every HMI device are outside the suite. HMI modules are sideloaded and live at the terminal end of the contract.
+  - The suite gets only what is necessary: the key names and the code of the open screen.
+  - A device reads the names from the page's tags. The core holds no screen state. A browser window gets no name.
+- Verified: `gh issue view` on the three issues gives the new titles, two open and one closed as NOT_PLANNED. No test ran, because no contract file changed.
+- Next: issue 26 (key names, screen codes, the check and `v1/harness.md`), then mARScom-web issue 60. `tyr-marscom-orchestrator-1228-1336` plans both after candidate 11. Later the harness drops its imports of `SCREEN_KEYS`.
+- Sessions started: none.
+- Tokens at the start of the wrap: 17 requests, 2,857,120 tokens in total (2,619,360 of them cache reads), peak context 227,230, no compaction.
