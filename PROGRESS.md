@@ -46,3 +46,8 @@ Session: tyr-mARScom-keytags-1231-1040
 - Next: issue 26 (key names, screen codes, the check and `v1/harness.md`), then mARScom-web issue 60. `tyr-marscom-orchestrator-1228-1336` plans both after candidate 11. Later the harness drops its imports of `SCREEN_KEYS`.
 - Sessions started: none.
 - Tokens at the start of the wrap: 17 requests, 2,857,120 tokens in total (2,619,360 of them cache reads), peak context 227,230, no compaction.
+
+Later the same day, session tyr-mARScom-keytags-1231-1040:
+
+- Correction: the entry above calls the key tag design decided. Alex says he did not agree to it. mARScom-contracts issue 26 and mARScom-web issues 60 and 61 are marked "Not decided", and nobody plans or builds from them.
+- Next: a successor starts over with who owns what. The brief is `docs/briefs/2026-12-31-tyr-mARScom-keytags-1231-1040-handoff.md`.
