@@ -51,3 +51,5 @@ Later the same day, session tyr-mARScom-keytags-1231-1040:
 
 - Correction: the entry above calls the key tag design decided. Alex says he did not agree to it. mARScom-contracts issue 26 and mARScom-web issues 60 and 61 are marked "Not decided", and nobody plans or builds from them.
 - Next: a successor starts over with who owns what. The brief is `docs/briefs/2026-12-31-tyr-mARScom-keytags-1231-1040-handoff.md`.
+- Handoff: `tyr-marscom-ownership-orchestrator-1231-1128` (job 5f303ed3, running; stop with `claude stop 5f303ed3`) acked the brief. Its first step is to read the ownership evidence from each repo's origin/main. `handoff-launch.sh` refuses a session name with capital letters, so the start used `ccd_launch.sh`.
+- Verified: `git ls-remote saga wrap/keytags-1231` gives the pushed commit. No test ran, because no contract file changed.
