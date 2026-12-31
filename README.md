@@ -4,7 +4,7 @@
 
 ## Phase 2 interfaces
 
-[Release instructions and pins](https://github.com/Alex-Pennington/mARScom/blob/main/PHASE2.md) assemble a matched pair from two read-only source checkouts, [apps](https://github.com/Alex-Pennington/mARScom-apps) and [web](https://github.com/Alex-Pennington/mARScom-web). Use Python 3.10+, jsonschema 4.x, Git, Node 22 and a C++17 compiler. From this directory run
+[Release instructions and pins](https://github.com/Alex-Pennington/mARScom/blob/main/history/phases/PHASE2.md) assemble a matched pair from two read-only source checkouts, [apps](https://github.com/Alex-Pennington/mARScom-apps) and [web](https://github.com/Alex-Pennington/mARScom-web). Use Python 3.10+, jsonschema 4.x, Git, Node 22 and a C++17 compiler. From this directory run
 
 ```sh
 python3 -B -m unittest discover
