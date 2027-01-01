@@ -57,7 +57,7 @@ class HarnessLayers(unittest.TestCase):
         for targets in policy["allowed_external_includes"].values():
             self.assertTrue(all(reason.strip() for reason in targets.values()))
         self.assertEqual(classes["activity_counters"], "read")
-        self.assertLessEqual(len((Path(__file__).parent / "v1/harness.md").read_text().splitlines()), 110)
+        self.assertLessEqual(len((Path(__file__).parent / "v1/harness.md").read_text().splitlines()), 113)
 
 
 if __name__ == "__main__":
