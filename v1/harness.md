@@ -54,18 +54,21 @@ see it. It has one entry for each key, and it includes keys that the screen does
 | `data-key-ready` | Each entry | `true`: a press starts the named action now. `false`: it does not |
 
 - The values are the same in each language. The list holds no words, no message text and no value of the station.
-- The name on a key can change. `Escape` is `msg-inbox.back` on that screen, `frame.leave-field` in a field and
-  `confirm.cancel` when a question is open.
+- `data-key` uses the key names of the browser, such as `ArrowDown`. The space bar is one space character.
+- The name on a key can change. On the in box, `Escape` is `msg-inbox.back`. It is `frame.leave-field` in a field that
+  is not in a box, and `confirm.cancel` when a question is open.
 - `true` means that the page passes the key to its action. The screen can still refuse the action and say why.
 - `false` does not mean that a press does nothing. It can show a reason. When a question is open, most keys answer No
   or type a letter of the word that the question asks for.
-- A question adds `y`, `n` and `Escape`. `y` is `false` for a moment after the question opens. While the question waits
-  for a typed word, `y` and `n` are `false`, and `Enter` and `Escape` are `true`.
+- An open question answers to `y`, `n` and `Escape`. While it waits for a typed word, `y` and `n` are `false`, and
+  `Enter` and `Escape` are `true`. `y` is also `false` for a moment after the question opens and after the typed word
+  is accepted, and while the link to the core is down. A script event for `y` never answers Yes.
 - The list changes with the page. Read it again before each press. An empty list means that the keys are not known.
-- The list does not follow a key that only one field or list handles, such as `Enter` in a filter field or `1` to `9`
-  in the empty Ask field of GUIDE. It does not show that the page accepts typed characters, or that the PDF of GUIDE
-  has the keyboard. It has no mark for a key that only answers "pick a message first".
-- The list sends nothing and keys no radio.
+- The list does not follow a key that only one field or list handles, such as `Enter` in a filter field. In the empty
+  Ask field of GUIDE, `1` to `9` are `false`, but a press picks an answer.
+- The list does not show that the page accepts typed characters. When the PDF of GUIDE has the keyboard, the page gets
+  no keys, and the list does not show that. A key that only answers "pick a message first" has no mark.
+- The list sends nothing and does not start a transmission.
 
 A device outside the suite can read this list. It copies no key list and no rule from mARScom. How the device reaches
 the page is not part of this contract.
