@@ -55,8 +55,8 @@ see it. It has one entry for each key, and it includes keys that the screen does
 
 - The values are the same in each language. The list holds no words, no message text and no value of the station.
 - `data-key` uses the key names of the browser, such as `ArrowDown`. The space bar is one space character.
-- The name on a key can change. On the in box, `Escape` is `msg-inbox.back`. It is `frame.leave-field` in a field that
-  is not in a box, and `confirm.cancel` when a question is open.
+- The name on a key can change. On `MSG-INBOX`, `Escape` is `msg-inbox.back`. In a field it is `frame.leave-field`, or
+  the close action of the panel that holds the field. When a question is open, it is `confirm.cancel`.
 - `true` means that the page passes the key to its action. The screen can still refuse the action and say why.
 - `false` does not mean that a press does nothing. It can show a reason. When a question is open, most keys answer No
   or type a letter of the word that the question asks for.
