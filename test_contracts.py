@@ -46,6 +46,14 @@ class Contracts(unittest.TestCase):
         for name in ('guide_page_get', 'guide_page_put', 'guide_page_reset'):
             self.assertEqual(set(api['commands'][name]), {'class'})
 
+    def test_ale_round_is_an_addition(self):
+        """A core older than the round sends no `round`: a strict reader must accept its row (link#29)."""
+        types = read('v1/core-api.json')['types']
+        call = types['AleCallState']
+        self.assertEqual(call['optional'], ['round'])
+        self.assertEqual(call['fields']['round'], 'AleRound|null')
+        self.assertEqual(types['AleRound']['fields']['channels'], 'AleRoundChannel[]')
+
     def test_guide_vectors(self):
         data = read('v1/guide-vectors.json')
         cards, names, seen = data['cards'], set(), set()
