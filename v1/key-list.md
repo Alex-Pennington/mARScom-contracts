@@ -20,9 +20,10 @@ it includes keys that the screen does not draw.
 - `true` means that the page passes the key to its action. The screen can still refuse the action and say why.
 - `false` does not mean that a press does nothing. It can show a reason. When a question is open, most keys answer No
   or type a letter of the word that the question asks for.
-- An open question answers to `y`, `n` and `Escape`. While it waits for a typed word, `y` and `n` are `false`, and
-  `Enter` and `Escape` are `true`. `y` is also `false` for a moment after the question opens and after the typed word
-  is accepted, and while the link to the core is down. A script event for `y` never answers Yes.
+- An open question answers to `y` (`confirm.yes`), `n` (`confirm.no`) and `Escape` (`confirm.cancel`). While it waits
+  for a typed word, `y` and `n` are `false`, and `Enter` and `Escape` are `true`. `y` is also `false` for a moment after
+  the question opens and after the typed word is accepted, and while the link to the core is down. A script event for
+  `y` never answers Yes.
 - The list changes with the page. Read it again before each press. An empty list means that the keys are not known.
 - The list does not follow a key that only one field or list handles, such as `Enter` in a filter field. In the empty
   Ask field of GUIDE, `1` to `9` are `false`, but a press picks an answer.
@@ -31,4 +32,4 @@ it includes keys that the screen does not draw.
 - The list sends nothing and does not start a transmission.
 
 A device outside the suite can read this list. It copies no key list and no rule from mARScom. How the device reaches
-the page is not part of this contract.
+the page is not part of this contract. This repo holds no copy of the keys.
