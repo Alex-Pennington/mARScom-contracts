@@ -26,7 +26,7 @@ The harness uses these and no other part of the program.
 
 | Surface | Definition | Use |
 |---|---|---|
-| Screen | Tags `data-testid` and `data-text-id`. Keys go through the walk relay of the screen | PAGE presses and reads |
+| Screen | Tags `data-testid` and `data-text-id`, and the [key list](#key-list). Keys go through the walk relay of the screen | PAGE presses and reads |
 | Operator API | [core-api.json](core-api.json), loopback TCP 4100 or WebSocket `/ws` ([interfaces.json](interfaces.json)) | Commands of class `read` |
 | Installer | `scripts/install.sh` of the station repo, run as a program | INSTALL |
 
@@ -37,8 +37,38 @@ failure and 2 for a refusal or an unknown option.
 The end of a run can send `emcon` off and `standing_off`, so that no station stays silent or answers calls. No
 other harness code sends a command of class `change`. To do an act, a step presses the key that the screen shows.
 
-The tag list, the key table and the walk relay protocol are not yet in this repo. Publish them here before a repair
-that needs them. Until then, their import from the web repo is an exception.
+The tag list and the walk relay protocol are not yet in this repo. Publish them here before a repair that needs them.
+Until then, their import from the web repo is an exception. The page gives the keys in the key list below, and this
+repo holds no copy of them. An import of a key table from the web repo stays an exception until a repair removes it.
+
+### Key list
+
+The page holds one list of the keys of the open screen, in the element `data-testid="key-list"`. The operator does not
+see it. It has one entry for each key, and it includes keys that the screen does not draw.
+
+| Tag | On | Value |
+|---|---|---|
+| `data-screen-id` | The element | The code of the open screen, such as `MSG-INBOX`, `MAIN` or `guide` |
+| `data-key-id` | Each entry | The fixed name of the action, `<table>.<action>`, such as `msg-inbox.gotItQsl` |
+| `data-key` | Each entry | The key to press, such as `k`, `K` (with Shift), `F3`, `Shift+F1` or `Ctrl+Enter` |
+| `data-key-ready` | Each entry | `true`: a press starts the named action now. `false`: it does not |
+
+- The values are the same in each language. The list holds no words, no message text and no value of the station.
+- The name on a key can change. `Escape` is `msg-inbox.back` on that screen, `frame.leave-field` in a field and
+  `confirm.cancel` when a question is open.
+- `true` means that the page passes the key to its action. The screen can still refuse the action and say why.
+- `false` does not mean that a press does nothing. It can show a reason. When a question is open, most keys answer No
+  or type a letter of the word that the question asks for.
+- A question adds `y`, `n` and `Escape`. `y` is `false` for a moment after the question opens. While the question waits
+  for a typed word, `y` and `n` are `false`, and `Enter` and `Escape` are `true`.
+- The list changes with the page. Read it again before each press. An empty list means that the keys are not known.
+- The list does not follow a key that only one field or list handles, such as `Enter` in a filter field or `1` to `9`
+  in the empty Ask field of GUIDE. It does not show that the page accepts typed characters, or that the PDF of GUIDE
+  has the keyboard. It has no mark for a key that only answers "pick a message first".
+- The list sends nothing and keys no radio.
+
+A device outside the suite can read this list. It copies no key list and no rule from mARScom. How the device reaches
+the page is not part of this contract.
 
 ## Address
 
