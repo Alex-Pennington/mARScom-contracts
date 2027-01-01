@@ -2,8 +2,9 @@
 
 This is a part of the Screen surface in the [harness contract](harness.md).
 
-The page holds one list of the keys of the open screen, in the element `data-testid="key-list"`. The operator does not
-see it. It has one entry for each key, and it includes keys that the screen does not draw.
+The page is the operator page of mARScom-web, in the browser of the station. It holds one list of the keys of the open
+screen, in the element `data-testid="key-list"`. The operator does not see the list. It has one entry for each key, and
+it includes keys that the screen does not draw.
 
 | Tag | On | Value |
 |---|---|---|
