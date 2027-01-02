@@ -2,7 +2,7 @@
 
 This is a part of the Screen surface in the [harness contract](harness.md), beside the [key list](key-list.md). It says
 what the operator page of mARScom-web promises to a reader outside it, so that the reader imports no web source.
-Read at web `ff135f8`. Each rule names the web file that holds it today. A change to a rule here is a contract change.
+Read at web `ff135f8` (main) and `c92dc82` (candidate 14). Each rule names the web file that holds it today. A change to a rule here is a contract change.
 
 ## Tags
 
@@ -61,7 +61,9 @@ and each such read is an exception in [H.layers.json](H.layers.json):
 
 ## The operator API on the page's port
 
-The page dials exactly `ws://127.0.0.1:4101/ws`, whatever the address it was loaded from (`src/core/client.ts`). 4101 is
+The page dials `ws://127.0.0.1:4101/ws` for all calls, whatever the address it was loaded from. From candidate 14 on
+(web `c92dc82`, mARScom-web#70) it also opens `ws://127.0.0.1:4101/ws?emcon`, a second connection to the same core that
+carries only `emcon` on Y; that request goes on the first connection too (`src/core/client.ts`, `URGENT_QUERY`). 4101 is
 the core's web port on a station (mARScom-apps `docs/api.md`, `--web-port`; mARScom-station `scripts/install.sh`). A reader checks a reply against [core-api.json](core-api.json) by
 the rules of its doc, with a reader of its own. The web's checker is web source and is not published.
 

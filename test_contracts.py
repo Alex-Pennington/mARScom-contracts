@@ -118,6 +118,7 @@ class Contracts(unittest.TestCase):
             self.assertIn(heading, screen)
         self.assertIn('mARScom-harness#51', screen)
         self.assertIn('ws://127.0.0.1:4101/ws', screen)
+        self.assertIn('ws://127.0.0.1:4101/ws?emcon', screen)
 
 if __name__ == '__main__':
     unittest.main()
