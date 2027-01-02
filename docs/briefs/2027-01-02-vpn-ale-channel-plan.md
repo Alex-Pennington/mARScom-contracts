@@ -767,6 +767,29 @@ Place 3: at the hardware edge, below the key program and CAT.
 | Fits Gangleri | Only as a unit station | Yes | Yes |
 | Where the safety work is | The unit | The controller | The switch |
 
+## Alex: this is too much for what the idea started as
+
+Question in the dialog: "Which place for it goes in the plan?" Alex, 2027-01-02:
+"Place 2 sound like the mose surgical place to place this but still... this is
+way to much for what the idea started as".
+
+So Place 2 (in the controller) is his preference between the three places, and
+it is not a decision to do the work.
+
+Where the size came from (the writer's reading, not ruled on):
+
+- The idea at the start was small: the VPN is a radio with one plain frequency,
+  and nothing above the radio changes.
+- The size came from one added need: one station that has an HF radio and the
+  VPN. Way A, Way B, Way C and the three places are all answers to that one
+  need.
+- Without that need, the idea is: a station whose one radio is the VPN. It
+  needs the VPN with TAP, the VPN host, and the VPN radio kind in the
+  controller. It needs no work for two radios and no change to the core.
+- Not examined: how large the VPN radio kind is by itself. The gaps in "The
+  seven points, examined" and "Gaps that the seven points did not name" apply
+  to it.
+
 ## The cost in numbers (estimates, not measured)
 
 - About 770 kbit/s during a transmission. A short message is about 1 MB to
