@@ -6,8 +6,8 @@ other interface. It knows the core only from the contract text:
 - v1/interfaces.json, profile operator: the transport (loopback TCP, one JSON object per line);
 - v1/core-api.json: every command, its class (read or change), change_when, declared requests and declared replies,
   and the rules of its doc for reading a reply;
-- the prose that core-api.json's doc names for fields it does not declare yet (mARScom-apps docs/api.md). Each such
-  field is in PROSE_FIELDS below with its section, so that the gap stays visible.
+- a field core-api.json does not declare yet would go in PROSE_FIELDS with the prose that gives it. It is empty: the
+  client needs the contract only.
 
 It imports only the Python standard library and reads no source of mARScom-apps or mARScom-web.
 
@@ -35,12 +35,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-# Request fields this client sends that core-api.json does not declare yet, and where the contract's prose gives them.
-PROSE_FIELDS = {
-    ('emcon', 'on'): 'mARScom-apps docs/api.md, emcon',
-    ('emcon', 'prepare_id'): 'mARScom-apps docs/api.md, emcon (a release has two steps)',
-    ('emcon', 'confirm'): 'mARScom-apps docs/api.md, emcon',
-}
+# Request fields this client sends that core-api.json does not declare yet, with the prose that gives them. Empty: the
+# client needs the contract only. A field added here is a gap in core-api.json.
+PROSE_FIELDS = {}
 
 STATIONS = ('TEST-APA', 'TEST-APB')
 CALL_TIMEOUT_S = 15
@@ -261,9 +258,10 @@ class CoreClient(unittest.TestCase):
 
     def test_3_operate(self):
         """An operator act through the API alone: release EMCON with the y, send a net call-up, and see it arrive."""
-        for request_field in PROSE_FIELDS:
-            self.assertNotIn(request_field[1], self.api['commands'][request_field[0]].get('request', {}).get('fields', {}),
-                             'core-api.json declares this field now: take it from there and drop it from PROSE_FIELDS')
+        for cmd, fields in (('emcon', ('on', 'prepare_id', 'confirm')), ('net_callup', ('service', 'text'))):
+            declared = self.api['commands'][cmd].get('request', {}).get('fields', {})
+            for field in fields:
+                self.assertTrue(field in declared or (cmd, field) in PROSE_FIELDS, f'{cmd} {field}: not in the contract')
         released = False
         for _ in range(3):
             ask = self.a.call({'cmd': 'emcon', 'on': 'N'})

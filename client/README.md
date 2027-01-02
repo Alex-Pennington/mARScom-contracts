@@ -6,10 +6,9 @@ API." The audit found no second interface tested (phoenix_nest_mars#52, FAIL at 
 ## What a proof must be
 
 1. **A second client.** Not gale-web, and not built from its code.
-2. **The contract only.** It knows the core from `v1/interfaces.json` and `v1/core-api.json`, and from the prose that
-   `core-api.json` names for fields it does not declare yet (mARScom-apps `docs/api.md`). It imports no source of
-   mARScom-apps or mARScom-web. Each prose field it sends is listed in the client (`PROSE_FIELDS`), so the gap in
-   `core-api.json` stays visible.
+2. **The contract only.** It knows the core from `v1/interfaces.json` and `v1/core-api.json` alone, and imports no
+   source of mARScom-apps or mARScom-web. A request field it would need that `core-api.json` does not declare goes in
+   the client's `PROSE_FIELDS` with the prose that gives it; the list is empty.
 3. **The real core.** The candidate's `appliance-core`, not a stand-in and not a library linked into the client.
 4. **Operate, not only read.** It reads every read command and checks each reply against the contract, and it does one
    operator act that ends on the other station: release EMCON with the operator's y, send a net call-up, and see it
