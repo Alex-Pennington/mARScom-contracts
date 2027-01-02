@@ -143,19 +143,33 @@ class Contracts(unittest.TestCase):
 
     def test_client_requests(self):
         client = load_client()
-        api = read('v1/core-api.json')
-        for cmd, field in client.PROSE_FIELDS:
-            self.assertIn(cmd, api['commands'])
-            self.assertNotIn(field, api['commands'][cmd].get('request', {}).get('fields', {}))
+        api, _ = client.load_contract()
+        expected = {'emcon': ('on', 'prepare_id', 'confirm'), 'net_open': ('name', 'roster'), 'get': ('id',)}
+        supplement = read('v1/core-requests.json')
+        self.assertEqual(set(supplement['requests']), set(expected))
+        original = read('v1/core-api.json')
+        for cmd, fields in expected.items():
+            request = api['commands'][cmd]['request']
+            self.assertEqual(request['fields'], dict.fromkeys(fields, 'string'))
+            values = dict.fromkeys(fields, 'example')
+            for name in fields:
+                with self.subTest(cmd=cmd, name=name), self.assertRaises(AssertionError):
+                    client.check_request(api, dict(cmd=cmd, **(values | {name: False})), cmd != 'get')
+                with self.subTest(cmd=cmd, absent=name), self.assertRaises(AssertionError):
+                    client.check_request(original, dict(cmd=cmd, **{name: 'example'}), cmd != 'get')
 
         for cmd in client.MAY_REFUSE_EMPTY:
             self.assertEqual(api['commands'][cmd]['class'], 'read')
         client.check_request(api, dict(cmd='get', id='example'))
         client.check_request(api, dict(cmd='net_open', name='TEST NET', roster='example'), change=True)
+        client.check_request(api, dict(cmd='net_open', name='TEST NET'), change=True)
+        client.check_request(api, dict(cmd='emcon', on='N'), change=True)
+        client.check_request(api, dict(cmd='emcon', on='N', prepare_id='example', confirm='Y'), change=True)
         for request, change in [
             (dict(cmd='get', read=False), False),    # change_when is by presence
             (dict(cmd='emcon', on='N'), False),       # no changes during the read sweep
-            (dict(cmd='net_open', extra='x'), True),  # no unlisted prose fields
+            (dict(cmd='net_open', name='net', extra='x'), True),
+            (dict(cmd='net_open', roster='example'), True),
             (dict(cmd='net_callup', text='x'), True), # missing required service
             (dict(cmd='net_callup', service=1), True),
             (dict(cmd='guide_get', id='MAIN', language=True), False),

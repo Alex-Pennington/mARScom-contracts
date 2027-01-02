@@ -6,21 +6,22 @@ can operate through the same Core API as the web screen. This is the acceptance 
 
 ## Run against a candidate
 
-Use Python 3.10+ and the candidate's built `appliance-core`. From the contracts checkout, set `PAIR` to the
-directory containing the candidate's `station` and `station-core` trees and `BUILD` to its core build directory.
+Use Python 3.10+ and the candidate's built `appliance-core`. From the contracts checkout,
+set `BUILD` to its core build directory. Both the independent client and the proposed
+[request declarations](../v1/core-requests.json) must be present.
 
 ```sh
-GALE_REHEARSE_CORE="$BUILD/appliance-core" \
-GALE_CLIENT_SERVICES_DIR="$PAIR/station-core/P/src/appliance-core/tests/fixtures/services" \
-python3 -IB client/test_core_client.py -v
+GALE_REHEARSE_CORE="$BUILD/appliance-core" python3 -IB client/test_core_client.py -v
 ```
 
-Use only disposable local test inputs. The apps fixture directory includes a synthetic `mars.json` with a
-worked service that can send in the loopback pair. The station's ordinary test tables alone do not provide
-that fixture. The client selects by the flags in `services_list`. It never edits a table to make it eligible.
+The [synthetic table](../v1/services/mars.json) is a Contracts-owned copy of the existing
+loopback fixture. It carries no station identity, key or channel plan. The client uses a
+private copy and selects the service by the flags in `services_list`. It never edits a table
+to make it eligible. `GALE_CLIENT_SERVICES_DIR` can select an isolated fixture directory for direct tests.
 
-For the candidate verdict, the companion index and harness changes stage the client in `tests/test_core_client.py`,
-the three JSON files below in `tests/contract/` and the synthetic apps table in `tests/contract/services/`.
+The companion index and harness proposals stage the client in `tests/test_core_client.py`,
+the operator profile, API, request supplement and guide vectors in `tests/contract/` and
+the synthetic table in `tests/contract/services/`.
 The offline unit target `unit:contracts-client` runs the staged client with `GALE_REHEARSE_CORE`. Only a green
 candidate run counts toward #3. Missing inputs fail the client or produce NOT RUN at the harness gate.
 
@@ -35,11 +36,10 @@ These checks do not start a core or establish acceptance.
    in pc-ale-2 talks to its own ALE host linked to the apps library, so it cannot establish this claim.
 2. **Published interfaces.** [interfaces.json](../v1/interfaces.json) specifies loopback TCP with one JSON
    object per line. [core-api.json](../v1/core-api.json) supplies the commands, classes and field schemas.
-   The client checks fields sent, including `change_when` by presence. The API's named prose
-   (`mARScom-apps/appliance/docs/api.md`) supplies six request fields absent from the published JSON.
-   `PROSE_FIELDS` records `emcon.on`, `emcon.prepare_id`, `emcon.confirm` under “emcon”, `net_open.name`
-   and `net_open.roster` under “Nets”, and `get.id` under “list, get”. A new declaration makes that entry
-   fail until the client uses the published field.
+   [core-requests.json](../v1/core-requests.json) adds the six request fields the client uses for
+   `emcon`, `net_open` and `get`. It adds only request declarations for commands that had none.
+   The client rejects collisions with existing declarations and checks every field sent,
+   including `change_when` by presence. There is no fallback to external documentation.
 3. **Real core, local only.** The client launches one `appliance-core --loopback-pair` with fresh synthetic
    identities, two free loopback ports, a new store, a private home and copies of the tables. Before any
    change it checks both identities, loopback mode and restart EMCON on the same connections it uses for

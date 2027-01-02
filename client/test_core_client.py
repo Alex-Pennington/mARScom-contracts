@@ -6,8 +6,7 @@ other interface. It knows the core only from the contract text:
 - v1/interfaces.json, profile operator: the transport (loopback TCP, one JSON object per line);
 - v1/core-api.json: every command, its class (read or change), change_when, declared requests and declared replies,
   and the rules of its doc for reading a reply;
-- the prose that core-api.json's doc names for fields it does not declare yet (mARScom-apps docs/api.md). Each such
-  field is in PROSE_FIELDS below with its section, so that the gap stays visible.
+- v1/core-requests.json: six additional request fields, using the same types.
 
 It imports only the Python standard library and reads no source of mARScom-apps or mARScom-web.
 
@@ -35,16 +34,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-# Request fields this client sends that core-api.json does not declare yet, and where the contract's prose gives them.
-PROSE_FIELDS = {
-    ('emcon', 'on'): 'mARScom-apps docs/api.md, emcon',
-    ('emcon', 'prepare_id'): 'mARScom-apps docs/api.md, emcon (a release has two steps)',
-    ('emcon', 'confirm'): 'mARScom-apps docs/api.md, emcon',
-    ('net_open', 'name'): 'mARScom-apps docs/api.md, Nets',
-    ('net_open', 'roster'): 'mARScom-apps docs/api.md, The station book / Nets',
-    ('get', 'id'): 'mARScom-apps docs/api.md, list, get',
-}
-
 PAIR_ID = 'TEST-' + secrets.token_hex(3).upper()
 STATIONS = (PAIR_ID + 'A', PAIR_ID + 'B')
 CALL_TIMEOUT_S = 15
@@ -63,7 +52,18 @@ def load_contract():
     operator = interfaces['operator']
     if operator['commands'] != 'core-api.json' or 'loopback TCP 4100 JSON lines' not in operator['transports']:
         raise AssertionError('the operator profile does not declare the loopback JSON lines API')
-    return json.loads((directory / operator['commands']).read_text()), interfaces
+    api = json.loads((directory / operator['commands']).read_text())
+    supplement = json.loads((directory / 'core-requests.json').read_text())
+    if (supplement['schema'] != api['schema'] or supplement['extends'] != operator['commands']
+            or set(supplement) != {'schema', 'extends', 'requests'}):
+        raise AssertionError('invalid request supplement')
+    for name, request in supplement['requests'].items():
+        command = api['commands'][name]
+        if ('request' in command or not request['fields'] or set(request) - {'fields', 'optional', 'doc'}
+                or not set(request.get('optional', ())) <= request['fields'].keys()):
+            raise AssertionError(f'{name}: request supplement must be additive')
+        command['request'] = request
+    return api, interfaces
 
 
 # ---- reading a reply by the rules of core-api.json's doc ----
@@ -157,12 +157,11 @@ def check_request(api, request, change=False):
         raise AssertionError(f'{cmd}: unexpected change classification')
     declared = spec.get('request', {})
     for key in fields:
-        if key not in declared.get('fields', {}) and (cmd, key) not in PROSE_FIELDS:
+        if key not in declared.get('fields', {}):
             raise AssertionError(f'{cmd}.{key}: undeclared request field')
     # The no-argument probes deliberately omit required fields. A real operation must supply them.
     if fields or change:
-        values = {k: v for k, v in fields.items() if (cmd, k) not in PROSE_FIELDS}
-        errors = conform_object(api['types'], values, declared, cmd)
+        errors = conform_object(api['types'], fields, declared, cmd)
         if errors:
             raise AssertionError(errors)
 
@@ -351,9 +350,6 @@ class CoreClient(unittest.TestCase):
 
     def test_4_operate(self):
         """Open a rostered net, confirm release at A only, and match this call-up in B's store."""
-        for cmd, field in PROSE_FIELDS:
-            self.assertNotIn(field, self.api['commands'][cmd].get('request', {}).get('fields', {}),
-                             f'{cmd}.{field} is now declared: drop it from PROSE_FIELDS')
         services = self.request(self.a, 'services_list')['services']
         sending = [s['service'] for s in services if s['worked'] and s['transmit'] and not s['listen_only']]
         self.assertTrue(sending, 'the fixture needs a worked service able to send')
