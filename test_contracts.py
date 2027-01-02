@@ -117,12 +117,9 @@ class Contracts(unittest.TestCase):
         self.assertEqual(sorted(request['fields']), sorted(request['optional']))
         self.assertEqual(request['fields']['after'], 'number')
         self.assertIn('Reading changes nothing', request['doc'])
-        reply = log['reply']
-        self.assertTrue(reply['open'])
-        self.assertEqual(reply['fields']['events'], 'LogEvent[]')
-        self.assertEqual(reply['fields']['last'], 'number')
-        self.assertEqual(reply['optional'], ['stream'])
-        self.assertIn('Not promised', reply['doc'])
+        self.assertNotIn('reply', log)  # declared once apps and web sample an ok log reply
+        for words in ('Not promised', 'last', 'LogEvent[]', 'Without stream, the same read'):
+            self.assertIn(words, request['doc'])
         line = api['types']['LogEvent']
         self.assertFalse(line.get('open', False))
         self.assertEqual({k: v for k, v in line['fields'].items() if k not in line['optional']},
@@ -130,6 +127,7 @@ class Contracts(unittest.TestCase):
         self.assertEqual(sorted(line['optional']), ['dir', 'route'])
         # get's events stay as they were: an older reader of get sees no change.
         self.assertEqual(api['types']['Event'], {'fields': {'seq': 'number', 'ts': 'number', 'text': 'string'}})
+
 
 if __name__ == '__main__':
     unittest.main()
