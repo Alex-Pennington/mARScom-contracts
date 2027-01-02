@@ -1,0 +1,561 @@
+{
+ "modules": {
+  "apps/gale-web/e2e-roundtrip/audio.spec.ts": "STEP",
+  "apps/gale-web/e2e-roundtrip/controller.spec.ts": "STEP",
+  "apps/gale-web/e2e-roundtrip/frames-tap.mjs": "PAGE",
+  "apps/gale-web/e2e-roundtrip/frames.d.mts": "PAGE",
+  "apps/gale-web/e2e-roundtrip/frames.mjs": "PAGE",
+  "apps/gale-web/e2e-roundtrip/idle-cpu.spec.ts": "STEP",
+  "apps/gale-web/e2e-roundtrip/logic.spec.ts": "STEP",
+  "apps/gale-web/e2e-roundtrip/payload-air.spec.ts": "STEP",
+  "apps/gale-web/e2e-roundtrip/payload-air.ts": "PAGE",
+  "apps/gale-web/e2e-roundtrip/payload-modes.spec.ts": "STEP",
+  "apps/gale-web/e2e-roundtrip/relay.ts": "PAGE",
+  "apps/gale-web/e2e-roundtrip/roundtrip.spec.ts": "STEP",
+  "apps/gale-web/e2e-roundtrip/roundtrip.ts": "PAGE",
+  "apps/gale-web/e2e-roundtrip/screenshots.spec.ts": "STEP",
+  "apps/gale-web/e2e-roundtrip/screenshots.ts": "PAGE",
+  "apps/gale-web/e2e-roundtrip/services.spec.ts": "STEP",
+  "apps/gale-web/e2e-roundtrip/sheet.ts": "PAGE",
+  "apps/gale-web/e2e-roundtrip/standin.ts": "PAGE",
+  "apps/gale-web/e2e-roundtrip/standing.spec.ts": "STEP",
+  "apps/gale-web/e2e-roundtrip/standing.ts": "PAGE",
+  "apps/gale-web/e2e-roundtrip/station.ts": "PAGE",
+  "apps/gale-web/e2e-roundtrip/strip-fit.spec.ts": "STEP",
+  "apps/gale-web/e2e-roundtrip/voice.spec.ts": "STEP",
+  "apps/gale-web/e2e-roundtrip/voice.ts": "PAGE",
+  "scripts/test-menu.sh": "MENU",
+  "tests/ci.py": "BENCH",
+  "tests/ci.sh": "BENCH",
+  "tests/e2e_replay_test.py": "BENCH",
+  "tests/gale_tx_loopback.py": "BENCH",
+  "tests/gz_common.py": "BENCH",
+  "tests/rt_groundzero.py": "BENCH",
+  "tests/run_all.py": "BENCH",
+  "tests/run_all.sh": "BENCH",
+  "tests/test_cmake_replay_only.py": "BENCH",
+  "tests/test_jitc_coverage.py": "BENCH",
+  "tests/test_mode_interop.py": "BENCH",
+  "tests/test_no_service_names.py": "BENCH",
+  "tests/test_public_export.py": "BENCH",
+  "tests/test_rehearse_sis.py": "BENCH",
+  "tests/test_run_all_harness.py": "BENCH",
+  "tests/test_ste_check.py": "BENCH",
+  "tools/agent_walk.py": "PAGE",
+  "tools/air_steps_leg.py": "STEP",
+  "tools/ale_leg.py": "STEP",
+  "tools/ale_off.py": "MENU",
+  "tools/emcon_leg.py": "STEP",
+  "tools/fetch_testdata.py": "BENCH",
+  "tools/first_send_live.py": "STEP",
+  "tools/follow_on_leg.py": "STEP",
+  "tools/frames_gate.mjs": "PAGE",
+  "tools/frames_record.py": "PAGE",
+  "tools/frames_tap.py": "PAGE",
+  "tools/fresh_station.py": "INSTALL",
+  "tools/frontend_leg.py": "STEP",
+  "tools/harness.py": "MENU",
+  "tools/harness_paths.py": "MENU",
+  "tools/harness_preflight.py": "MENU",
+  "tools/idle_cpu_leg.py": "STEP",
+  "tools/key_order_leg.py": "STEP",
+  "tools/leg_stop.py": "MENU",
+  "tools/link_quality.py": "RECORD",
+  "tools/lqa_service_leg.py": "STEP",
+  "tools/mode_table.py": "RECORD",
+  "tools/payload_modes_leg.py": "STEP",
+  "tools/prekey_check.py": "STEP",
+  "tools/proofs_check.py": "BENCH",
+  "tools/proofs_report.py": "BENCH",
+  "tools/rlsu_leg.py": "STEP",
+  "tools/run_record.py": "RECORD",
+  "tools/scan_services_leg.py": "STEP",
+  "tools/standing_leg.py": "STEP",
+  "tools/station_read.py": "API",
+  "tools/station_tables.py": "RECORD",
+  "tools/ste_check.py": "BENCH",
+  "tools/t1_inputs.py": "RECORD",
+  "tools/t6_record.sh": "RECORD",
+  "tools/t6_video.py": "RECORD",
+  "tools/test_service.py": "ACCESS",
+  "tools/test_slot.py": "MENU",
+  "tools/tx_read_leg.py": "STEP",
+  "tools/voice_leg.py": "STEP",
+  "tools/word_label_leg.py": "STEP",
+  "tools/wwv_hold.py": "STEP"
+ },
+ "sources": [
+  "scripts/test-menu.sh",
+  "tools/*_leg.py",
+  "tools/harness*.py",
+  "tools/agent_walk.py",
+  "apps/gale-web/e2e-roundtrip/*.ts",
+  "apps/gale-web/e2e-roundtrip/*.mjs"
+ ],
+ "layers": {
+  "MENU": {
+   "may": [
+    "MENU",
+    "STEP",
+    "API",
+    "ACCESS",
+    "INSTALL",
+    "RECORD"
+   ],
+   "change": [
+    "emcon",
+    "standing_off"
+   ]
+  },
+  "STEP": {
+   "may": [
+    "PAGE",
+    "API",
+    "ACCESS",
+    "RECORD"
+   ]
+  },
+  "PAGE": {
+   "may": [
+    "PAGE",
+    "ACCESS"
+   ]
+  },
+  "API": {
+   "may": [
+    "API",
+    "ACCESS"
+   ]
+  },
+  "ACCESS": {
+   "may": [
+    "ACCESS"
+   ]
+  },
+  "INSTALL": {
+   "may": [
+    "API",
+    "ACCESS",
+    "RECORD"
+   ]
+  },
+  "RECORD": {
+   "may": [
+    "RECORD"
+   ]
+  },
+  "BENCH": {
+   "may": [],
+   "program": true
+  }
+ },
+ "published": [
+  "scripts/install.sh"
+ ],
+ "free_imports": [
+  "node:",
+  "@playwright/test",
+  "ws",
+  "PIL",
+  "numpy"
+ ],
+ "reach": {
+  "database": {
+   "pattern": "\\bimport sqlite3|\\bsqlite3\\.(connect|Error)|\\.db['\"}]"
+  },
+  "file": {
+   "pattern": "/etc/gale|/var/lib/gale|/srv/greybeard|local/scan|wwv-off|installed\\.record|[~/]greybeard-ale/|ast\\.parse\\("
+  },
+  "socket": {
+   "pattern": "/run/gale-(rx|key)\\b|ale-scan\\.sock"
+  },
+  "unit": {
+   "pattern": "\\b(systemctl|journalctl)\\b"
+  },
+  "words": {
+   "pattern": "getByText|getByRole|toContainText\\(|toHaveText\\(|innerText|\\bwords\\(|\\.text\\(\\)|textContent"
+  },
+  "station-name": {
+   "pattern": "\\b(gangleri|GANGLERI)\\b|['\\\"]har['\\\"]|\\bHar\\b"
+  }
+ },
+ "allowed_external_includes": {
+  "apps/gale-web/e2e-roundtrip/audio.spec.ts": {
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/controller.spec.ts": {
+   "reach:words": "Reads the words of one language. Read the tag. Added after the reference T6."
+  },
+  "apps/gale-web/e2e-roundtrip/frames-tap.mjs": {
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Added after the reference T6."
+  },
+  "apps/gale-web/e2e-roundtrip/idle-cpu.spec.ts": {
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/logic.spec.ts": {
+   "program:apps/gale-web/src/confirm/controller": "Imports the program module apps/gale-web/src/confirm/controller. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/screens": "Imports the program module apps/gale-web/src/screens. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/screens/compose/service": "Imports the program module apps/gale-web/src/screens/compose/service. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/screens/msg/keys": "Imports the program module apps/gale-web/src/screens/msg/keys. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/screens/msg/text": "Imports the program module apps/gale-web/src/screens/msg/text. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/sheet": "Imports the program module apps/gale-web/src/sheet. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/payload-air.spec.ts": {
+   "program:apps/gale-web/src/screens": "Imports the program module apps/gale-web/src/screens. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/screens/msg/keys": "Imports the program module apps/gale-web/src/screens/msg/keys. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/screens/msg/text": "Imports the program module apps/gale-web/src/screens/msg/text. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/payload-air.ts": {
+   "program:apps/gale-web/src/screens/msg/keys": "Imports the program module apps/gale-web/src/screens/msg/keys. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/payload-modes.spec.ts": {
+   "program:apps/gale-web/src/screens/check": "Imports the program module apps/gale-web/src/screens/check. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/roundtrip.spec.ts": {
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/roundtrip.ts": {
+   "program:apps/gale-web/src/confirm/controller": "Imports the program module apps/gale-web/src/confirm/controller. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/screens/msg/keys": "Imports the program module apps/gale-web/src/screens/msg/keys. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/screens/msg/text": "Imports the program module apps/gale-web/src/screens/msg/text. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/screenshots.ts": {
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/services.spec.ts": {
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/sheet.ts": {
+   "program:apps/gale-web/src/sheet": "Imports the program module apps/gale-web/src/sheet. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/standing.ts": {
+   "program:apps/gale-web/src/screens/msg/keys": "Imports the program module apps/gale-web/src/screens/msg/keys. Use a published interface or move the common part to a lower harness layer. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/station.ts": {
+   "program:apps/gale-web/src/confirm/protected": "Imports the program module apps/gale-web/src/confirm/protected. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/core/client": "Imports the program module apps/gale-web/src/core/client. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/core/contract": "Imports the program module apps/gale-web/src/core/contract. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/core/core-api.gen": "Imports the program module apps/gale-web/src/core/core-api.gen. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/screens": "Imports the program module apps/gale-web/src/screens. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/testid": "Imports the program module apps/gale-web/src/testid. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/strip-fit.spec.ts": {
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/voice.spec.ts": {
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "apps/gale-web/e2e-roundtrip/voice.ts": {
+   "program:apps/gale-web/src/core/voice": "Imports the program module apps/gale-web/src/core/voice. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/screens/msg/keys": "Imports the program module apps/gale-web/src/screens/msg/keys. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:apps/gale-web/src/screens/msg/text": "Imports the program module apps/gale-web/src/screens/msg/text. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
+  },
+  "scripts/test-menu.sh": {
+   "program:appa_tx": "Imports the program module appa_tx. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:scripts/deploy_station.sh": "Imports the program module scripts/deploy_station.sh. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:scripts/m4_measure.sh": "Imports the program module scripts/m4_measure.sh. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:services": "Imports the program module services. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:tools/bench_steps.py": "Imports the program module tools/bench_steps.py. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:tools/eng_direct.py": "Imports the program module tools/eng_direct.py. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:tools/eng_pair.py": "Imports the program module tools/eng_pair.py. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:tools/eng_takeover.py": "Imports the program module tools/eng_takeover.py. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:tools/ldg_tune_walk.py": "Imports the program module tools/ldg_tune_walk.py. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:tools/ldg_tuner_walk.py": "Imports the program module tools/ldg_tuner_walk.py. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:tools/radio_frontend.py": "Imports the program module tools/radio_frontend.py. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:tools/radio_identify.py": "Imports the program module tools/radio_identify.py. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:tools/rx_passband.py": "Imports the program module tools/rx_passband.py. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:tools/station_logs_compare.py": "Imports the program module tools/station_logs_compare.py. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:tools/suite_release.py": "Imports the program module tools/suite_release.py. Use a published interface or move the common part to a lower harness layer. Added after the reference T6.",
+   "program:tools/tuner_primitive.py": "Imports the program module tools/tuner_primitive.py. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this.",
+   "tools/agent_walk.py": "Uses tools/agent_walk.py, a layer that MENU must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/agent_walk.py": {
+   "change:ale_call_prepare": "Sends the change command ale_call_prepare. Press the key on the screen. Reference T6 did this.",
+   "change:ale_call_release": "Sends the change command ale_call_release. Press the key on the screen. Reference T6 did this.",
+   "change:book_put": "Sends the change command book_put. Press the key on the screen. Reference T6 did this.",
+   "change:key_import": "Sends the change command key_import. Press the key on the screen. Reference T6 did this.",
+   "change:key_zeroize": "Sends the change command key_zeroize. Press the key on the screen. Reference T6 did this.",
+   "program:appa_tx": "Imports the program module appa_tx. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:arq_ctl": "Imports the program module arq_ctl. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:deploy_station": "Imports the program module deploy_station. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:frontend_set": "Imports the program module frontend_set. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:gale_sheet": "Imports the program module gale_sheet. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:health_sample": "Imports the program module health_sample. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:load_guard": "Imports the program module load_guard. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:power_primitive": "Imports the program module power_primitive. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:rt_audio": "Imports the program module rt_audio. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:rt_stand": "Imports the program module rt_stand. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:scan_set": "Imports the program module scan_set. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:services": "Imports the program module services. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:test_gale_key": "Imports the program module test_gale_key. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:test_gale_rx": "Imports the program module test_gale_rx. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:socket": "Uses an internal socket of the program. Press the key and read the tag or the operator API. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this.",
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this.",
+   "tests/rt_groundzero.py": "Uses tests/rt_groundzero.py, a layer that PAGE must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/ale_leg.py": "Imports the step tools/ale_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/emcon_leg.py": "Imports the step tools/emcon_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/frontend_leg.py": "Imports the step tools/frontend_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/harness_preflight.py": "Uses tools/harness_preflight.py, a layer that PAGE must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/link_quality.py": "Uses tools/link_quality.py, a layer that PAGE must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/mode_table.py": "Uses tools/mode_table.py, a layer that PAGE must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/rlsu_leg.py": "Imports the step tools/rlsu_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/standing_leg.py": "Imports the step tools/standing_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/station_read.py": "Uses tools/station_read.py, a layer that PAGE must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/t1_inputs.py": "Uses tools/t1_inputs.py, a layer that PAGE must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/test_slot.py": "Uses tools/test_slot.py, a layer that PAGE must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/air_steps_leg.py": {
+   "program:bench_steps": "Imports the program module bench_steps. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:ldg_tune_walk": "Imports the program module ldg_tune_walk. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:step0_keyed": "Imports the program module step0_keyed. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/ale_leg.py": {
+   "program:appa_tx": "Imports the program module appa_tx. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:arq_ctl": "Imports the program module arq_ctl. Use a published interface or move the common part to a lower harness layer. Added after the reference T6.",
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this.",
+   "tools/fresh_station.py": "Uses tools/fresh_station.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/emcon_leg.py": {
+   "change:ale_call_prepare": "Sends the change command ale_call_prepare. Press the key on the screen. Reference T6 did this.",
+   "change:bbs_set": "Sends the change command bbs_set. Press the key on the screen. Reference T6 did this.",
+   "change:emcon": "Sends the change command emcon. Press the key on the screen. Reference T6 did this.",
+   "change:standing_off": "Sends the change command standing_off. Press the key on the screen. Reference T6 did this.",
+   "reach:socket": "Uses an internal socket of the program. Press the key and read the tag or the operator API. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "tools/fresh_station.py": "Uses tools/fresh_station.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/standing_leg.py": "Imports the step tools/standing_leg.py. Move the common code to a lower layer. Reference T6 did this."
+  },
+  "tools/first_send_live.py": {
+   "program:power_primitive": "Imports the program module power_primitive. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this."
+  },
+  "tools/follow_on_leg.py": {
+   "change:standing_off": "Sends the change command standing_off. Press the key on the screen. Reference T6 did this.",
+   "program:arq_ctl": "Imports the program module arq_ctl. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:channels": "Imports the program module channels. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:deploy_station": "Imports the program module deploy_station. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:radio_mode": "Imports the program module radio_mode. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:services": "Imports the program module services. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this.",
+   "tools/ale_leg.py": "Imports the step tools/ale_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/scan_services_leg.py": "Imports the step tools/scan_services_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/standing_leg.py": "Imports the step tools/standing_leg.py. Move the common code to a lower layer. Reference T6 did this."
+  },
+  "tools/frames_record.py": {
+   "program:capture_events": "Imports the program module capture_events. Use a published interface or move the common part to a lower harness layer. Added after the reference T6.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Added after the reference T6."
+  },
+  "tools/frames_tap.py": {
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Added after the reference T6."
+  },
+  "tools/fresh_station.py": {
+   "change:book_import": "Sends the change command book_import. Press the key on the screen. Reference T6 did this.",
+   "change:channel_put": "Sends the change command channel_put. Press the key on the screen. Reference T6 did this.",
+   "change:settings_set": "Sends the change command settings_set. Press the key on the screen. Reference T6 did this.",
+   "change:step_confirm": "Sends the change command step_confirm. Press the key on the screen. Reference T6 did this.",
+   "change:step_prepare": "Sends the change command step_prepare. Press the key on the screen. Reference T6 did this.",
+   "program:deploy_station": "Imports the program module deploy_station. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:station_files": "Imports the program module station_files. Use a published interface or move the common part to a lower harness layer. Added after the reference T6.",
+   "program:suite_release": "Imports the program module suite_release. Use a published interface or move the common part to a lower harness layer. Added after the reference T6.",
+   "reach:database": "Reaches a database of the program. Read the operator API or ask the installer. Reference T6 did this.",
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:socket": "Uses an internal socket of the program. Press the key and read the tag or the operator API. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this."
+  },
+  "tools/frontend_leg.py": {
+   "reach:socket": "Uses an internal socket of the program. Press the key and read the tag or the operator API. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/harness.py": {
+   "program:deploy_station": "Imports the program module deploy_station. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:load_guard": "Imports the program module load_guard. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:ui_audit": "Imports the program module ui_audit. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "tools/agent_walk.py": "Uses tools/agent_walk.py, a layer that MENU must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/harness_preflight.py": {
+   "program:ui_audit": "Imports the program module ui_audit. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this."
+  },
+  "tools/idle_cpu_leg.py": {
+   "program:health_sample": "Imports the program module health_sample. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/key_order_leg.py": {
+   "reach:socket": "Uses an internal socket of the program. Press the key and read the tag or the operator API. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/leg_stop.py": {
+   "reach:socket": "Uses an internal socket of the program. Press the key and read the tag or the operator API. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "tools/agent_walk.py": "Uses tools/agent_walk.py, a layer that MENU must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/link_quality.py": {
+   "program:burst_meta": "Imports the program module burst_meta. Use a published interface or move the common part to a lower harness layer. Added after the reference T6.",
+   "program:gale_rx": "Imports the program module gale_rx. Use a published interface or move the common part to a lower harness layer. Added after the reference T6.",
+   "reach:database": "Reaches a database of the program. Read the operator API or ask the installer. Added after the reference T6.",
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:socket": "Uses an internal socket of the program. Press the key and read the tag or the operator API. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this.",
+   "tools/test_slot.py": "Uses tools/test_slot.py, a layer that RECORD must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/lqa_service_leg.py": {
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "tools/ale_leg.py": "Imports the step tools/ale_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/fresh_station.py": "Uses tools/fresh_station.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/rlsu_leg.py": "Imports the step tools/rlsu_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/scan_services_leg.py": "Imports the step tools/scan_services_leg.py. Move the common code to a lower layer. Reference T6 did this."
+  },
+  "tools/mode_table.py": {
+   "program:appa_tx": "Imports the program module appa_tx. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:gale_tx": "Imports the program module gale_tx. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:gale_voice": "Imports the program module gale_voice. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:services": "Imports the program module services. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "tools/agent_walk.py": "Uses tools/agent_walk.py, a layer that RECORD must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/harness_paths.py": "Uses tools/harness_paths.py, a layer that RECORD must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/payload_modes_leg.py": "Imports the step tools/payload_modes_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/rlsu_leg.py": "Imports the step tools/rlsu_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/test_slot.py": "Uses tools/test_slot.py, a layer that RECORD must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/voice_leg.py": "Imports the step tools/voice_leg.py. Move the common code to a lower layer. Reference T6 did this."
+  },
+  "tools/payload_modes_leg.py": {
+   "program:services": "Imports the program module services. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "tools/ale_leg.py": "Imports the step tools/ale_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/fresh_station.py": "Uses tools/fresh_station.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/standing_leg.py": "Imports the step tools/standing_leg.py. Move the common code to a lower layer. Reference T6 did this."
+  },
+  "tools/prekey_check.py": {
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "tools/fresh_station.py": "Uses tools/fresh_station.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/rlsu_leg.py": {
+   "program:deploy_station": "Imports the program module deploy_station. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this.",
+   "tools/ale_leg.py": "Imports the step tools/ale_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/ale_off.py": "Uses tools/ale_off.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/fresh_station.py": "Uses tools/fresh_station.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/scan_services_leg.py": {
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "tools/fresh_station.py": "Uses tools/fresh_station.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/standing_leg.py": {
+   "change:bbs_set": "Sends the change command bbs_set. Press the key on the screen. Reference T6 did this.",
+   "change:standing_off": "Sends the change command standing_off. Press the key on the screen. Reference T6 did this.",
+   "program:gale_sheet": "Imports the program module gale_sheet. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this.",
+   "tools/fresh_station.py": "Uses tools/fresh_station.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/station_read.py": {
+   "program:deploy_station": "Imports the program module deploy_station. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:station_files": "Imports the program module station_files. Use a published interface or move the common part to a lower harness layer. Added after the reference T6.",
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this.",
+   "tools/agent_walk.py": "Uses tools/agent_walk.py, a layer that API must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/payload_modes_leg.py": "Imports the step tools/payload_modes_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/prekey_check.py": "Imports the step tools/prekey_check.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/rlsu_leg.py": "Imports the step tools/rlsu_leg.py. Move the common code to a lower layer. Reference T6 did this.",
+   "tools/test_slot.py": "Uses tools/test_slot.py, a layer that API must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/station_tables.py": {
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this."
+  },
+  "tools/t1_inputs.py": {
+   "program:load_guard": "Imports the program module load_guard. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:rt_stand": "Imports the program module rt_stand. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "tests/ci.py": "Uses tests/ci.py, a layer that RECORD must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/t6_record.sh": {
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Added after the reference T6.",
+   "scripts/test-menu.sh": "Uses scripts/test-menu.sh, a layer that RECORD must not call. Move the used part to an allowed layer. Added after the reference T6.",
+   "tools/frames_gate.mjs": "Uses tools/frames_gate.mjs, a layer that RECORD must not call. Move the used part to an allowed layer. Added after the reference T6.",
+   "tools/frames_record.py": "Uses tools/frames_record.py, a layer that RECORD must not call. Move the used part to an allowed layer. Added after the reference T6."
+  },
+  "tools/t6_video.py": {
+   "program:capture_events": "Imports the program module capture_events. Use a published interface or move the common part to a lower harness layer. Added after the reference T6.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Added after the reference T6."
+  },
+  "tools/test_service.py": {
+   "program:channels": "Imports the program module channels. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:merge_plan": "Imports the program module merge_plan. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:qrg_plan": "Imports the program module qrg_plan. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:scan_set": "Imports the program module scan_set. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:services": "Imports the program module services. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:station_files": "Imports the program module station_files. Use a published interface or move the common part to a lower harness layer. Added after the reference T6.",
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:socket": "Uses an internal socket of the program. Press the key and read the tag or the operator API. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this."
+  },
+  "tools/test_slot.py": {
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this."
+  },
+  "tools/tx_read_leg.py": {
+   "reach:socket": "Uses an internal socket of the program. Press the key and read the tag or the operator API. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/voice_leg.py": {
+   "program:gale_voice": "Imports the program module gale_voice. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "tools/fresh_station.py": "Uses tools/fresh_station.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/word_label_leg.py": {
+   "program:channels": "Imports the program module channels. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:gale_rx": "Imports the program module gale_rx. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "program:services": "Imports the program module services. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
+   "reach:station-name": "Holds a station name in code. Take the address as an input. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this.",
+   "tools/leg_stop.py": "Uses tools/leg_stop.py, a layer that STEP must not call. Move the used part to an allowed layer. Reference T6 did this."
+  },
+  "tools/wwv_hold.py": {
+   "reach:file": "Reaches a private file of the program. Read a tag, the operator API or an installer result. Reference T6 did this.",
+   "reach:socket": "Uses an internal socket of the program. Press the key and read the tag or the operator API. Reference T6 did this.",
+   "reach:unit": "Controls or reads a service unit of the program. Use an installer option or the screen. Reference T6 did this."
+  }
+ }
+}

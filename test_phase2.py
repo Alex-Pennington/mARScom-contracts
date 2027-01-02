@@ -5,8 +5,9 @@ from pathlib import Path
 
 from events import event_validator
 
-from check import V, guide, match
+from check import V, guide, match, ste_guide
 from check_layers import violations
+from stage import copy_pages
 
 
 class PhaseTwo(unittest.TestCase):
@@ -56,6 +57,41 @@ class PhaseTwo(unittest.TestCase):
             page.unlink()
             with self.assertRaises(ValueError):
                 match(guide(root), before, "removed")
+
+    def test_ste_guide(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pin = root / "guide-ste.sha256"
+            trees = [root / "apps", root / "web"]
+            for tree in trees:
+                tree.mkdir()
+            self.assertEqual(ste_guide(pin, trees), 0)
+            for tree in trees:
+                (tree / "ste").mkdir()
+                (tree / "ste/MAIN.page").write_text("card")
+            with self.assertRaises(ValueError):
+                ste_guide(pin, trees)
+            pin.write_text(f"{guide(trees[0] / 'ste')['MAIN.page']}  MAIN.page\n")
+            self.assertEqual(ste_guide(pin, trees), 1)
+            (trees[1] / "ste/MAIN.page").write_text("other")
+            with self.assertRaises(ValueError):
+                ste_guide(pin, trees)
+            (trees[1] / "ste/MAIN.page").unlink()
+            with self.assertRaises(ValueError):
+                ste_guide(pin, trees)
+
+    def test_stage_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, target = Path(tmp) / "source", Path(tmp) / "target"
+            (source / "ste").mkdir(parents=True)
+            target.mkdir()
+            (source / "MAIN.page").write_text("en")
+            (source / "ste/MAIN.page").write_text("ste")
+            copy_pages(source, target)
+            self.assertEqual((target / "ste/MAIN.page").read_text(), "ste")
+            (source / "ste/MAIN.page").unlink()
+            with self.assertRaises(ValueError):
+                copy_pages(source, target)
 
     def test_api(self):
         api = json.loads((V / "core-api.json").read_text())

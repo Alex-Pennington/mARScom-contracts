@@ -1,5 +1,11 @@
 {
   "allowed_external_includes": {
+    "acp126.cpp": [
+      "msg_form.h"
+    ],
+    "acp127.cpp": [
+      "msg_form.h"
+    ],
     "ale_api.cpp": [
       "api_audio.h",
       "api_channels.h",
@@ -23,6 +29,7 @@
       "station_view.h"
     ],
     "ale_host.h": [
+      "emcon.h",
       "gale_key.h",
       "services.h"
     ],
@@ -66,6 +73,7 @@
       "keys.h",
       "ops.h",
       "parts.h",
+      "service_cipher.h",
       "settings.h",
       "station_view.h"
     ],
@@ -91,6 +99,7 @@
       "json.h",
       "keys.h",
       "ops.h",
+      "service_cipher.h",
       "sqlite_stmt.h",
       "store.h"
     ],
@@ -108,6 +117,7 @@
       "gale_key.h",
       "json.h",
       "mars_import.h",
+      "msg_form.h",
       "services.h",
       "table.h"
     ],
@@ -146,12 +156,14 @@
       "forms.h",
       "json.h",
       "keys.h",
+      "msg_form.h",
       "net.h",
       "ops.h",
       "parts.h",
       "received.h",
       "records.h",
       "s5066_client.h",
+      "service_cipher.h",
       "settings.h",
       "station.h",
       "station_view.h",
@@ -186,8 +198,13 @@
       "crypto.h",
       "frame.h",
       "keys.h",
+      "msg_form.h",
       "received.h",
+      "service_cipher.h",
       "sqlite_stmt.h"
+    ],
+    "bbs.h": [
+      "emcon.h"
     ],
     "bundle.cpp": [
       "compose.h",
@@ -207,6 +224,9 @@
     ],
     "cipher_slot.h": [
       "../sdk/pna_cipher.h"
+    ],
+    "codress.cpp": [
+      "msg_form.h"
     ],
     "compose.cpp": [
       "acp126.h",
@@ -232,11 +252,13 @@
       "compose.h",
       "crypto.h",
       "filemsg.h",
+      "msg_form.h",
       "ops.h",
       "parts.h",
       "received.h",
       "route.h",
       "s5066_client.h",
+      "service_cipher.h",
       "settings.h",
       "sha256.h",
       "station_view.h"
@@ -258,6 +280,12 @@
     "core_startup.cpp": [
       "compose.h",
       "services.h"
+    ],
+    "digest.cpp": [
+      "msg_form.h"
+    ],
+    "emcon.cpp": [
+      "sha256.h"
     ],
     "first_start.cpp": [
       "frame.h"
@@ -334,6 +362,14 @@
     "mars_import.h": [
       "table.h"
     ],
+    "msg_form.cpp": [
+      "acp201.h",
+      "services.h"
+    ],
+    "msg_form.h": [
+      "acp126.h",
+      "acp127.h"
+    ],
     "ops.cpp": [
       "channels.h",
       "compose.h",
@@ -362,6 +398,10 @@
     ],
     "s5066_client.h": [
       "modem.h"
+    ],
+    "service_cipher.cpp": [
+      "msg_form.h",
+      "services.h"
     ],
     "services.cpp": [
       "json.h"
@@ -395,6 +435,7 @@
       "loopback_modem.h",
       "ops.h",
       "received.h",
+      "service_cipher.h",
       "station.h"
     ],
     "training.h": [
@@ -468,6 +509,7 @@
     "codress.h": "SEC",
     "compose.cpp": "MSG",
     "compose.h": "MSG",
+    "compose_form.h": "MSG",
     "config.cpp": "RUNTIME",
     "config.h": "RUNTIME",
     "core.cpp": "QUEUE",
@@ -477,6 +519,8 @@
     "crypto.h": "SEC",
     "digest.cpp": "SEC",
     "digest.h": "SEC",
+    "emcon.cpp": "LINK",
+    "emcon.h": "LINK",
     "filemsg.cpp": "FILE",
     "filemsg.h": "FILE",
     "first_start.cpp": "RUNTIME",
@@ -513,6 +557,8 @@
     "mars_import.cpp": "NET",
     "mars_import.h": "NET",
     "modem.h": "ADAPTER",
+    "msg_form.cpp": "MSG",
+    "msg_form.h": "MSG",
     "net.cpp": "RUNTIME",
     "net.h": "RUNTIME",
     "ops.cpp": "LOG",
@@ -533,6 +579,8 @@
     "s5066_client.h": "SIS",
     "services.cpp": "NET",
     "services.h": "NET",
+    "service_cipher.cpp": "SEC",
+    "service_cipher.h": "SEC",
     "settings.cpp": "RUNTIME",
     "settings.h": "RUNTIME",
     "sha1.cpp": "SEC",

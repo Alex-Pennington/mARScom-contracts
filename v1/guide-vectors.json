@@ -1,0 +1,40 @@
+{
+"doc": "Cases for v1/guide.md. cards holds synthetic page files. builtin and local map en/<ID> or ste/<ID> to a card: builtin is what the program was built with, local is what guide_page_put left on the box. profile is screen-profile. expect maps each page id the reply serves or lists to its three members. FORM- and TYPE- ids are generated: the station needs the SETUP form and the FREE_FORM message type. A guide_list reply may hold other rows. absent gives what a client reads from a reply without the members.",
+"cards": {
+ "main": "PAGE MAIN\nTITLE Main screen\nKIND screen\nSCREENS MAIN\nBEGIN_TEXT\nThe top line shows your call and the clock.\nEND\n",
+ "main-edited": "PAGE MAIN\nTITLE Main screen\nKIND screen\nSCREENS MAIN\nBEGIN_TEXT\nThe top line shows your call.\nEND\n",
+ "main-ste": "; EN_SHA256 113ca656ba0c6ee60e0cd1bf6bd6a1026530dbc64c69f73ee30cb89f054bb5d3\nPAGE MAIN\nTITLE Main screen\nKIND screen\nSCREENS MAIN\nBEGIN_TEXT\nThe top line shows your call sign and the time.\nEND\n",
+ "main-ste-old": "; EN_SHA256 f7b963bdce144e3dc8f73655e24340ebcb5b6d7c5318e7c90aa4c17d7bb6ddd5\nPAGE MAIN\nTITLE Main screen\nKIND screen\nSCREENS MAIN\nBEGIN_TEXT\nThe top line shows your call sign and the time.\nEND\n",
+ "main-ste-unmarked": "PAGE MAIN\nTITLE Main screen\nKIND screen\nSCREENS MAIN\nBEGIN_TEXT\nThe top line shows your call sign and the time.\nEND\n",
+ "emcon": "PAGE EMCON\nTITLE EMCON\nKIND topic\nBEGIN_TEXT\nNothing is sent while EMCON is on.\nEND\n",
+ "start": "PAGE START\nTITLE Getting started\nKIND start\nSCREENS START\nBEGIN_TEXT\nGive the box your call first.\nEND\n",
+ "start-ste": "; EN_SHA256 d9b5bae9fc128a1c0f809f98a1d0e76ee5421e0fce5a06859ad93861cf8482d0\nPAGE START\nTITLE Get started\nKIND start\nSCREENS START\nBEGIN_TEXT\nFirst, give the box your call sign.\nEND\n",
+ "local": "PAGE LOCAL\nTITLE Our net\nKIND topic\nBEGIN_TEXT\nA page written on this box.\nEND\n"
+},
+"vectors": [
+ {"name": "embedded-en", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste"}, "local": {}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "MAIN"}, "expect": {"MAIN": {"language": "en", "fallback": false, "stale": false}}},
+ {"name": "embedded-ste", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste"}, "local": {}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "MAIN", "language": "ste"}, "expect": {"MAIN": {"language": "ste", "fallback": false, "stale": false}}},
+ {"name": "fallback-no-ste-card", "builtin": {"en/MAIN": "main", "ste/START": "start-ste", "en/START": "start"}, "local": {}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "MAIN", "language": "ste"}, "expect": {"MAIN": {"language": "en", "fallback": true, "stale": false}}},
+ {"name": "fallback-no-ste-set", "builtin": {"en/MAIN": "main"}, "local": {}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "MAIN", "language": "ste"}, "expect": {"MAIN": {"language": "en", "fallback": true, "stale": false}}},
+ {"name": "fallback-stale-mark", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste-old"}, "local": {}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "MAIN", "language": "ste"}, "expect": {"MAIN": {"language": "en", "fallback": true, "stale": true}}},
+ {"name": "fallback-no-mark", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste-unmarked"}, "local": {}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "MAIN", "language": "ste"}, "expect": {"MAIN": {"language": "en", "fallback": true, "stale": true}}},
+ {"name": "en-with-stale-card", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste-old"}, "local": {}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "MAIN", "language": "en"}, "expect": {"MAIN": {"language": "en", "fallback": false, "stale": false}}},
+ {"name": "profile-ste-help", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste"}, "local": {}, "profile": "new:ste", "request": {"cmd": "guide_help", "screen": "MAIN"}, "expect": {"MAIN": {"language": "ste", "fallback": false, "stale": false}}},
+ {"name": "request-en-over-profile", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste"}, "local": {}, "profile": "new:ste", "request": {"cmd": "guide_get", "id": "MAIN", "language": "en"}, "expect": {"MAIN": {"language": "en", "fallback": false, "stale": false}}},
+ {"name": "local-override-en", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste"}, "local": {"en/MAIN": "main-edited"}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "MAIN"}, "expect": {"MAIN": {"language": "en", "fallback": false, "stale": false}}},
+ {"name": "local-override-ste", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste"}, "local": {"en/MAIN": "main-edited"}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "MAIN", "language": "ste"}, "expect": {"MAIN": {"language": "en", "fallback": true, "stale": true}}},
+ {"name": "local-same-bytes-ste", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste"}, "local": {"en/MAIN": "main"}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "MAIN", "language": "ste"}, "expect": {"MAIN": {"language": "ste", "fallback": false, "stale": false}}},
+ {"name": "local-page-ste", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste"}, "local": {"en/LOCAL": "local"}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "LOCAL", "language": "ste"}, "expect": {"LOCAL": {"language": "en", "fallback": true, "stale": false}}},
+ {"name": "not-found-ste", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste"}, "local": {}, "profile": "new:en", "request": {"cmd": "guide_help", "screen": "NO-PAGE", "language": "ste"}, "expect": {"MAIN": {"language": "ste", "fallback": false, "stale": false}}},
+ {"name": "start-ste", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste", "en/START": "start", "ste/START": "start-ste"}, "local": {}, "profile": "new:en", "request": {"cmd": "guide_start", "language": "ste"}, "expect": {"START": {"language": "ste", "fallback": false, "stale": false}}},
+ {"name": "list-ste", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste", "en/EMCON": "emcon"}, "local": {}, "profile": "new:ste", "request": {"cmd": "guide_list"}, "expect": {"MAIN": {"language": "ste", "fallback": false, "stale": false}, "EMCON": {"language": "en", "fallback": true, "stale": false}}},
+ {"name": "generated-form-en", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste"}, "local": {}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "FORM-SETUP"}, "expect": {"FORM-SETUP": {"language": "en", "fallback": false, "stale": false}}},
+ {"name": "generated-form-ste", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste"}, "local": {}, "profile": "new:en", "request": {"cmd": "guide_get", "id": "FORM-SETUP", "language": "ste"}, "expect": {"FORM-SETUP": {"language": "en", "fallback": true, "stale": false}}},
+ {"name": "generated-type-ste", "builtin": {"en/MAIN": "main", "ste/MAIN": "main-ste"}, "local": {}, "profile": "new:ste", "request": {"cmd": "guide_get", "id": "TYPE-FREE_FORM"}, "expect": {"TYPE-FREE_FORM": {"language": "en", "fallback": true, "stale": false}}}
+],
+"absent": [
+ {"name": "older-server-asked-ste", "profile": "new:en", "request": {"cmd": "guide_get", "id": "MAIN", "language": "ste"}, "reply": {}, "read": {"language": "en", "fallback": true, "stale": false}},
+ {"name": "older-server-profile-ste", "profile": "new:ste", "request": {"cmd": "guide_get", "id": "MAIN"}, "reply": {}, "read": {"language": "en", "fallback": true, "stale": false}},
+ {"name": "older-server-asked-en", "profile": "new:en", "request": {"cmd": "guide_get", "id": "MAIN"}, "reply": {}, "read": {"language": "en", "fallback": false, "stale": false}}
+]
+}
