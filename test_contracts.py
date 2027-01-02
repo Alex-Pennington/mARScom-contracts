@@ -107,5 +107,13 @@ class Contracts(unittest.TestCase):
         self.assertEqual({v['event'] for v in vectors if v['evidence']=='receipt'}, {'qsl_received'})
 
 
+    def test_owners(self):
+        """The four owners that no other contract file assigned, and what is open."""
+        text = (Path(__file__).parent / 'v1/owners.md').read_text()
+        for heading in ('## When a key works', '## The station log', '## Radio silence (EMCON)', '## The contract text'):
+            self.assertIn(heading, text)
+        self.assertEqual(text.count('**Open:**'), 2)
+        self.assertIn('(v1/owners.md)', (Path(__file__).parent / 'README.md').read_text())
+
 if __name__ == '__main__':
     unittest.main()
