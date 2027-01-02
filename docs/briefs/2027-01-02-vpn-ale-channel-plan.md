@@ -644,6 +644,53 @@ What it costs:
 
 Way B is Alex's ruling. Way C is the writer's rethink. Alex has not ruled on it.
 
+## Alex: the one radio is a primitive with several paths
+
+Question in the dialog: "After the rethink, which way is the base of the plan?"
+Alex, 2027-01-02: "or... so the one radio is really a primitive that has several
+'tx/rx' paths one for each frequency".
+
+The reading of the writer (Alex has not confirmed it):
+
+- The controller has one radio. That radio is a primitive: a simple part with a
+  fixed, small interface.
+- The interface is three things: a tune command with a frequency, a transmission
+  to send, and a stream of receive audio. The controller uses these three with
+  Har's radio head today.
+- Behind the interface there are several paths. Each path transmits and
+  receives. A table gives the path for each frequency.
+- A path can be a transceiver, the VPN, or a second transceiver.
+- A tune command selects the path. One path is active at a time.
+
+This is Way C in a general form. The VPN is not a special case. It is one path,
+and an HF transceiver is one path.
+
+What it adds to Way C:
+
+- A second transceiver is only one more path. So "two tx/rx" is possible with no
+  work for two radios in the controller, if the two do not work at the same
+  moment.
+- The items that belong to one transmitter go with its path: the key, the proof
+  of the dummy load, the antenna tuner, the meters and the frequency limits.
+- A new kind of link later (a different network, a second VPN) is a new path and
+  a line in the table. The controller and the core do not change.
+
+What stays true from Way C:
+
+- One path is active at a time. The station does not hear the VPN while it is on
+  an HF frequency.
+- The controller, ALE, the 5066 node, the core and the forwarding rules do not
+  change. ALE selects a channel, and the channel gives the frequency, and the
+  frequency gives the path.
+
+Where the primitive can be (not decided):
+
+1. Below the controller, as the radio unit. The controller has this radio kind
+   today for Har. Each station then has such a unit, also Gangleri.
+2. In the controller, as one layer under "the main radio". The CAT connection,
+   the key owner and the audio source then come from the active path. This
+   changes the controller, but it does not make two main radios.
+
 ## The cost in numbers (estimates, not measured)
 
 - About 770 kbit/s during a transmission. A short message is about 1 MB to
