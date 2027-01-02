@@ -370,3 +370,30 @@ depends on the sequence of names in the radio table.
 - The scan plan of a real receiver.
 - The station records. A record that shows a frequency for a send that was not
   on the air is a false record.
+
+## Alex: the frequency is a value like an IP address
+
+Alex, 2027-01-02: "plan on using a frequency like an ipaddress or somehting the
+like." The value in the frequency field of the VPN channel is an identifier of
+the VPN channel, such as its IP address written as a number. It is not a radio
+frequency.
+
+What this gives:
+
+- One field holds two facts: that the row is the VPN channel, and where the
+  channel is on the VPN (for example a multicast group).
+- An IPv4 address as a number is far above HF in most cases. A multicast group
+  (224.0.0.0 to 239.255.255.255) is 3.76e9 to 4.03e9. The 192.168 range is
+  about 3.23e9, and the 172.16 range is about 2.89e9. No HF radio accepts such a
+  value, so the condition "no real radio can accept it" holds.
+
+What to check:
+
+- The 10.0.0.0 range is 167772160 to 184549375. As a frequency that is 168 MHz
+  to 185 MHz, which is in VHF. A radio with VHF in its range can accept a value
+  there. Compare the value with `freq_range_hz` of each radio in the radio
+  table before it is used.
+- The frequency field is a whole number of Hz in each format read here. Not
+  checked: each place that stores or compares it, for a value above 2^31.
+- The rules in "What refuses it today" and "What to keep away from the VPN
+  channel", above, do not change.
