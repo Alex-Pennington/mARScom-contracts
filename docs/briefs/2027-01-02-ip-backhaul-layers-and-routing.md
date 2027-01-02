@@ -536,3 +536,36 @@ general does not. Not read: which VPN the estate uses, and whether it can do
 this.
 
 Nothing is approved for building.
+
+## Which VPN: Alex, "this wuld be another vpn"
+
+Alex, 2027-01-02: "this wuld be another vpn". The channel is on a VPN of its own.
+It is not the estate's VPN.
+
+Fact, read on Saga on 2027-01-02 (interface list only, nothing changed): the
+estate's VPN interfaces `wg0` and `wg-ondemand` are WireGuard. WireGuard is a
+layer 3 tunnel. It does not pass an Ethernet broadcast between stations. So the
+estate's VPN alone does not meet the ruling "VPN with UDP broadcast", and Alex's
+statement removes it from the design.
+
+Skuld asked for a comparison of three ways to get the broadcast. Source: general
+knowledge. Nothing was installed or tested. Check each statement before a
+decision.
+
+| Point | 1. Layer 2 tunnel inside WireGuard (VXLAN or GRETAP) | 2. A VPN with TAP | 3. The sender copies the packet to each station |
+|---|---|---|---|
+| True broadcast | Yes | Yes | No. The result at the receiver is the same |
+| List of stations | At the central server, or at each station | None at the stations | Yes, at each station or at a relay |
+| Station behind a home router | Makes one outgoing connection to the server. Needs Linux with root for the second tunnel | Makes one outgoing connection to the server | Makes one outgoing connection to the server |
+| Central server down | The channel stops | The channel stops, if the VPN has one server. A mesh VPN with a layer 2 mode continues between stations that can reach each other | The channel stops, if the traffic goes through the server |
+| Packet size | Smallest: two tunnels use space | Smaller than normal | Normal for the VPN |
+| Parts to operate | Two layers | One VPN | One VPN and one copy program |
+| Agrees with "another vpn" | Only as a new WireGuard network with the tunnel on it | Yes | Only on a new VPN |
+
+In each case, when the channel stops, a call on it gets no answer and ALE goes
+to a radio channel.
+
+Conclusion (mine, not ruled on): option 2 is the direct reading of Alex's words
+"VPN TAP", "udp broadcast" and "another vpn".
+
+Not decided: who operates this VPN, and on which host its server is.
