@@ -528,6 +528,17 @@ The sequence is then:
 4. A gateway with the HF controller and the VPN controller. A message goes from
    a radio channel to the VPN and back.
 
+## Two points from the pr1 work, for two controllers
+
+From Skuld, 2027-01-02, as information. Not verified in the code: the pr1
+branches are not in the Saga bare repositories.
+
+1. Radio silence (F11) must stop the two controllers. The screen must not show
+   "nothing is keyed" when one controller does not answer.
+2. pr1 refuses a message for a different station while a link is up (web#11, in
+   network, link and station). With two links at the same time, this check must
+   hold for each controller separately.
+
 ## The cost in numbers (estimates, not measured)
 
 - About 770 kbit/s during a transmission. A short message is about 1 MB to
