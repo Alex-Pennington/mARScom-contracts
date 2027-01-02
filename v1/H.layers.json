@@ -13,8 +13,6 @@
   "apps/gale-web/e2e-roundtrip/relay.ts": "PAGE",
   "apps/gale-web/e2e-roundtrip/roundtrip.spec.ts": "STEP",
   "apps/gale-web/e2e-roundtrip/roundtrip.ts": "PAGE",
-  "apps/gale-web/e2e-roundtrip/screenshots.spec.ts": "STEP",
-  "apps/gale-web/e2e-roundtrip/screenshots.ts": "PAGE",
   "apps/gale-web/e2e-roundtrip/services.spec.ts": "STEP",
   "apps/gale-web/e2e-roundtrip/sheet.ts": "PAGE",
   "apps/gale-web/e2e-roundtrip/standin.ts": "PAGE",
@@ -223,9 +221,6 @@
    "program:apps/gale-web/src/confirm/controller": "Imports the program module apps/gale-web/src/confirm/controller. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
    "program:apps/gale-web/src/screens/msg/keys": "Imports the program module apps/gale-web/src/screens/msg/keys. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
    "program:apps/gale-web/src/screens/msg/text": "Imports the program module apps/gale-web/src/screens/msg/text. Use a published interface or move the common part to a lower harness layer. Reference T6 did this.",
-   "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
-  },
-  "apps/gale-web/e2e-roundtrip/screenshots.ts": {
    "reach:words": "Reads the words of one language. Read the tag. Reference T6 did this."
   },
   "apps/gale-web/e2e-roundtrip/services.spec.ts": {
