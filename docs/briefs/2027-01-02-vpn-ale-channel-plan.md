@@ -691,6 +691,82 @@ Where the primitive can be (not decided):
    the key owner and the audio source then come from the active path. This
    changes the controller, but it does not make two main radios.
 
+## How the radio is written now, and what the change costs
+
+Alex, 2027-01-02, in the dialog: "how is it wqritten now and what woudl that
+change cost", and "where is it now?". Read at mARScom-station main 8a2b7cd.
+Nothing was built or run. The cost is given as places in the code, not as time.
+
+### Where the radio is now
+
+The radio is not in one place. Its three functions are in three places.
+
+1. Tune. This is one object, `self.cat`, made in one place
+   (`gale_rx.py:3678-3694`). It is a CAT driver for a transceiver on a serial
+   port (`radio_drivers.py`, class `Driver`), or the driver of a radio head
+   (`radio_head.py`, class `DrawsUnit`). The two have the same `tune` and
+   `read`. The controller calls `tune` in one place. So this part is a primitive
+   already.
+2. Transmit. This is two separate families of code in the controller.
+   - A station with the key program: the controller sends an order to gale-key
+     on its socket (`gale_rx.py:4326`). gale-key plays the audio on the sound
+     card and keys the PTT line.
+   - A station with a radio head: about 30 functions with the name `unit_...`
+     (`gale_rx.py:5588-6411`, `:7863-7961`). They do the gates, the dummy load
+     proof, the ALE frames and the 5066 transmissions for the unit.
+   - The controller decides between the two once for the station: `self.unit()`
+     (`gale_rx.py:4610`). 28 functions in `gale_rx.py` and 7 places in
+     `ale_ctl.py` ask it.
+3. Receive. This is one setting, `audio-source`, and one recorder. For a radio
+   head the stream comes from the unit's settings (`gale_rx.py:5698`).
+
+So the answer to "where is it now": the tune part is in the driver object. The
+transmit part is spread through the controller in two families. The receive part
+is a setting.
+
+### What the change costs, for three places
+
+Place 1: below the controller, as a radio unit.
+
+- The controller does not change, if the unit has the same commands as Har's
+  radio head: a tune command, a send command, a receive stream.
+- The work is in the unit's helper programs. They are in a different
+  repository (phoenix_nest_mars, `stations/draws-pi`). It was not read.
+- Har gets the VPN path in its unit. Gangleri must become a station with a
+  unit. Then Gangleri does not use gale-key, which is the path that pr1 tests
+  tonight.
+
+Place 2: in the controller.
+
+- Tune: small. One object, one call.
+- Transmit: large. The decision `self.unit()` is for the station. It must be for
+  the active path. Each of the 35 places must be examined, and gale-key knows
+  one radio. This is the code that keys a transmitter.
+- Receive: the recorder and the ALE program read one stream. The source must
+  change with the tune.
+
+Place 3: at the hardware edge, below the key program and CAT.
+
+- A small program is between the station and the hardware. It gives the station
+  one CAT port, one sound card and one PTT line. It sends each of them to the
+  transceiver or to the VPN, as the last frequency selected.
+- The controller, gale-key and the unit code do not change. It is the same for
+  Gangleri and for Har.
+- The cost is a new part in the PTT line and the CAT line of a real
+  transmitter. It is small, but it is safety work. It must read the frequency
+  from the CAT commands of each radio family (the controller has six).
+- The test stand has parts of this kind as test fakes: a false radio on a CAT
+  port and a false audio player (`tests/rt_stand.py`).
+
+| Point | Place 1: radio unit | Place 2: in the controller | Place 3: hardware edge |
+|---|---|---|---|
+| Change to the controller | None | Large, in the key path | None |
+| Change to gale-key | Not used | Yes | None |
+| New part | Unit helpers | None | A switch for CAT, audio and PTT |
+| Fits Har | Yes | Yes | Yes |
+| Fits Gangleri | Only as a unit station | Yes | Yes |
+| Where the safety work is | The unit | The controller | The switch |
+
 ## The cost in numbers (estimates, not measured)
 
 - About 770 kbit/s during a transmission. A short message is about 1 MB to
