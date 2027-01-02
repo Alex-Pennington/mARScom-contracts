@@ -40,6 +40,9 @@ PROSE_FIELDS = {
     ('emcon', 'on'): 'mARScom-apps docs/api.md, emcon',
     ('emcon', 'prepare_id'): 'mARScom-apps docs/api.md, emcon (a release has two steps)',
     ('emcon', 'confirm'): 'mARScom-apps docs/api.md, emcon',
+    ('net_open', 'name'): 'mARScom-apps docs/api.md, Nets',
+    ('net_open', 'roster'): 'mARScom-apps docs/api.md, The station book / Nets',
+    ('get', 'id'): 'mARScom-apps docs/api.md, list, get',
 }
 
 PAIR_ID = 'TEST-' + secrets.token_hex(3).upper()
@@ -143,6 +146,35 @@ def conform_object(types, value, spec, path):
 def check_reply(api, cmd, reply):
     spec = api['commands'][cmd].get('reply')
     return conform_object(api['types'], reply, spec, cmd) if spec else []
+
+
+def check_request(api, request, change=False):
+    """Also check the fields actually sent, including change_when by presence (even a false value)."""
+    cmd = request['cmd']
+    spec = api['commands'][cmd]
+    fields = {k: v for k, v in request.items() if k != 'cmd'}
+    if spec['class'] != ('change' if change else 'read') or fields.keys() & set(spec.get('change_when', [])):
+        raise AssertionError(f'{cmd}: unexpected change classification')
+    declared = spec.get('request', {})
+    for key in fields:
+        if key not in declared.get('fields', {}) and (cmd, key) not in PROSE_FIELDS:
+            raise AssertionError(f'{cmd}.{key}: undeclared request field')
+    # The no-argument probes deliberately omit required fields. A real operation must supply them.
+    if fields or change:
+        values = {k: v for k, v in fields.items() if (cmd, k) not in PROSE_FIELDS}
+        errors = conform_object(api['types'], values, declared, cmd)
+        if errors:
+            raise AssertionError(errors)
+
+
+# No station controller, scanner or help runner is attached. Other reads here need an argument or stored data.
+# A refusal outside these cases, an unknown command or a malformed refusal always fails.
+MAY_REFUSE_EMPTY = {
+    'ale_calls', 'audio_status', 'help_ask', 'key_status', 'scanner_plan', 'steps',
+    'book_get', 'capture_audio', 'compose_form', 'form_check', 'form_get', 'form_template_get', 'get', 'get_file',
+    'guide_get', 'guide_help', 'guide_page_get', 'net_status', 'parse_acp127', 'parse_traffic', 'reply_draft',
+    'report', 'tape_seal', 'voice_audio',
+}
 
 
 # ---- the core, started here ----
@@ -255,67 +287,124 @@ class CoreClient(unittest.TestCase):
             else:
                 raise AssertionError(f'core did not start within {START_TIMEOUT_S} s')
 
-    def conforming(self, line, request):
+    def request(self, line, cmd, *, change=False, allow_refusal=False, **fields):
+        request = dict(cmd=cmd, **fields)
+        check_request(self.api, request, change)
         reply = line.call(request)
         if reply['ok']:
-            errs = check_reply(self.api, request['cmd'], reply)
-            self.assertEqual(errs, [], f'contract break in the reply to {request}')
+            self.assertEqual(check_reply(self.api, cmd, reply), [])
+        elif not allow_refusal:
+            self.fail(f'{cmd}: core refused the request')
         return reply
 
     def test_1_transport(self):
-        """The transport is the one interfaces.json names for the operator."""
-        operator = self.interfaces['operator']
-        self.assertEqual(operator['commands'], 'core-api.json')
-        self.assertTrue(any('TCP' in t and 'JSON lines' in t for t in operator['transports']))
+        """Two distinct, fresh loopback stores answer on the operator JSON lines transport."""
+        self.assertEqual(self.interfaces['operator']['commands'], 'core-api.json')
+        for line, station in zip((self.a, self.b), STATIONS):
+            self.assertEqual(self.request(line, 'status')['station'], station)
+            self.assertEqual(self.request(line, 'list')['messages'], [])
 
     def test_2_every_read(self):
-        """Each read command, asked with no field, answers a JSON object with a bool ok; an ok reply conforms."""
-        checked = []
-        for name, spec in sorted(self.api['commands'].items()):
-            if spec['class'] != 'read':
-                continue
-            reply = self.conforming(self.a, {'cmd': name})
-            if reply['ok'] and 'reply' in spec:
-                checked.append(name)
+        """Ask every read, without change_when fields. Report all failures in the sweep."""
+        reads = {name for name, spec in self.api['commands'].items() if spec['class'] == 'read'}
+        checked, refused = set(), set()
+        for cmd in sorted(reads):
+            with self.subTest(cmd=cmd):
+                reply = self.request(self.a, cmd, allow_refusal=cmd in MAY_REFUSE_EMPTY)
+                if not reply['ok']:
+                    refused.add(cmd)
+                elif 'reply' in self.api['commands'][cmd]:
+                    checked.add(cmd)
         self.assertIn('status', checked)
         self.assertIn('services_list', checked)
+        print(f'{len(reads)} reads, {len(refused)} structured refusals, {len(checked)} declared success replies checked')
 
-    def test_3_operate(self):
-        """An operator act through the API alone: release EMCON with the y, send a net call-up, and see it arrive."""
-        for request_field in PROSE_FIELDS:
-            self.assertNotIn(request_field[1], self.api['commands'][request_field[0]].get('request', {}).get('fields', {}),
-                             'core-api.json declares this field now: take it from there and drop it from PROSE_FIELDS')
-        released = False
-        for _ in range(3):
-            ask = self.a.call({'cmd': 'emcon', 'on': 'N'})
-            self.assertTrue(ask['ok'], ask)
-            if ask.get('emcon') is False:
-                released = True
-                break
-            answer = self.a.call({'cmd': 'emcon', 'on': 'N', 'prepare_id': ask['prepare_id'], 'confirm': 'Y'})
-            self.assertTrue(answer['ok'], answer)
-            if answer.get('emcon') is False:
-                released = True
-                break
-        self.assertTrue(released, 'EMCON stayed on at station A')
-        self.assertFalse(self.conforming(self.a, {'cmd': 'status'})['emcon'])
+    def test_3_guide(self):
+        """Replay guide cases which need no changes to the built-in cards or screen profile."""
+        data = json.loads((contract_dir() / 'guide-vectors.json').read_text())
+        vectors = {v['name']: v for v in data['vectors']}
+        for name in ('embedded-en', 'embedded-ste', 'not-found-ste', 'start-ste', 'generated-form-en', 'generated-form-ste'):
+            with self.subTest(vector=name):
+                case = vectors[name]
+                reply = self.request(self.a, **case['request'])
+                page, = case['expect']
+                self.assertEqual(reply['page']['id'], page)
+                self.assertEqual({k: reply[k] for k in case['expect'][page]}, case['expect'][page])
+                if name == 'not-found-ste':
+                    self.assertIs(reply['found'], False)
+        refused = self.request(self.a, 'guide_get', id='MAIN', language='invalid', allow_refusal=True)
+        self.assertIs(refused['ok'], False)
 
-        services = self.conforming(self.a, {'cmd': 'services_list'})['services']
-        sending = [s['service'] for s in services if s['transmit'] and not s['listen_only']]
-        self.assertTrue(sending, 'no service that transmits in the service tables given')
-        before = self.conforming(self.b, {'cmd': 'status'})['received']
+    def release(self):
+        """The first answer must be a question, never a one-step release."""
+        self.assertIs(self.request(self.a, 'status')['emcon'], True)
+        ask = self.request(self.a, 'emcon', change=True, on='N')
+        self.assertIs(ask['emcon'], True)
+        self.assertIs(ask['released'], False)
+        self.assertIsInstance(ask['prepare_id'], str)
+        self.assertTrue(ask['prepare_id'])
+        self.assertEqual(ask['confirm']['waiting'], 0)
+        self.assertIs(self.request(self.a, 'status')['emcon'], True)
+        answer = self.request(self.a, 'emcon', change=True, on='N', prepare_id=ask['prepare_id'], confirm='Y')
+        self.assertIs(answer['emcon'], False)
+        self.assertIs(self.request(self.a, 'status')['emcon'], False)
 
-        sent = self.conforming(self.a, {'cmd': 'net_callup', 'service': sending[0], 'text': 'CONTRACT CLIENT'})
-        self.assertTrue(sent['ok'], sent)
+    def test_4_operate(self):
+        """Open a rostered net, confirm release at A only, and match this call-up in B's store."""
+        for cmd, field in PROSE_FIELDS:
+            self.assertNotIn(field, self.api['commands'][cmd].get('request', {}).get('fields', {}),
+                             f'{cmd}.{field} is now declared: drop it from PROSE_FIELDS')
+        services = self.request(self.a, 'services_list')['services']
+        sending = [s['service'] for s in services if s['worked'] and s['transmit'] and not s['listen_only']]
+        self.assertTrue(sending, 'the fixture needs a worked service able to send')
+        net = self.request(self.a, 'net_open', change=True, name='TEST NET', roster=STATIONS[1])
+        self.assertTrue(net['id'])
+        self.assertEqual(len(net['net']), 1)
+        summary = net['net'][0]
+        self.assertEqual(summary['id'], net['id'])
+        self.assertIs(summary['open'], True)
+        self.assertEqual(summary['roster'], [STATIONS[1]])
+        self.assertEqual(self.request(self.a, 'net_status')['net'][0]['id'], net['id'])
+        before = self.request(self.b, 'status')['received']
+        self.assertEqual(before, 0)
+        self.release()
+        text = 'CONTRACT CLIENT'
+        sent = self.request(self.a, 'net_callup', change=True, net=net['id'], service=sending[0], text=text)
+        self.assertTrue(sent['id'])
+        self.assertEqual(sent['net'], net['id'])
         self.assertEqual(sent['to_station'], 'ALL')
-        self.assertIn(sent['id'], [m['id'] for m in self.conforming(self.a, {'cmd': 'list'})['messages']])
+        self.assertEqual(sent['called'], [STATIONS[1]])
+        self.assertIn(text, sent['message'])
+        out = self.request(self.a, 'list')['messages']
+        self.assertEqual([m['id'] for m in out], [sent['id']])
+        self.assertEqual(out[0]['direction'], 'out')
+        self.assertEqual(out[0]['service'], sending[0])
+        self.assertEqual(out[0]['body'], sent['message'])
 
         deadline = time.monotonic() + ARRIVAL_TIMEOUT_S
         while time.monotonic() < deadline:
-            if self.conforming(self.b, {'cmd': 'status'})['received'] > before:
-                return
+            status = self.request(self.b, 'status')
+            self.assertIs(status['emcon'], True)
+            if status['received'] > before:
+                break
             time.sleep(0.5)
-        self.fail(f'station B received nothing within {ARRIVAL_TIMEOUT_S} s of the net call-up')
+        else:
+            self.fail(f'station B received nothing within {ARRIVAL_TIMEOUT_S} s of the net call-up')
+
+        # A counter alone could have counted a different message. Verify both list and get, without marking it read.
+        inbox = self.request(self.b, 'list')['messages']
+        self.assertEqual([m['id'] for m in inbox], [sent['id']])
+        detail = self.request(self.b, 'get', id=sent['id'])['messages']
+        self.assertEqual(len(detail), 1)
+        for row in (inbox[0], detail[0]):
+            self.assertEqual(row['id'], sent['id'])
+            self.assertEqual(row['direction'], 'in')
+            self.assertEqual(row['state'], 'received')
+            self.assertEqual(row['from'], STATIONS[0])
+            self.assertEqual(row['to'], sent['to_station'])
+            self.assertEqual(row['body'], sent['message'])
+            self.assertEqual(row['prec'], out[0]['prec'])
+        print('Two-step release at A, B stayed in EMCON. Matched call-up ID, source, destination, precedence and body.')
 
 
 if __name__ == '__main__':
