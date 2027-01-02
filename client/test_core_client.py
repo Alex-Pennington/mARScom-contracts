@@ -16,15 +16,15 @@ one process, no modem and no radio. It gives the operator's y itself, to that pa
 
 Environment:
   GALE_REHEARSE_CORE or PNA_CORE_BIN   the appliance-core binary of the candidate (required)
-  GALE_CLIENT_SERVICES_DIR             a directory of service tables, one SERVICE.json each (default: fixtures/services
-                                       beside this file, the station tree's tests/fixtures/services, from mARScom-apps
-                                       appliance/tests/fixtures/services: data, not code). The core gets a copy.
+  GALE_CLIENT_SERVICES_DIR             directory of synthetic fixture tables (default: contract/services beside this file)
   MARSCOM_CONTRACT_DIR                 the contract files (default: contract/ beside this file, else ../v1)
 
 A missing core or service directory is a failure, never a skip. Any reply outside the contract is a failure.
 """
+import contextlib
 import json
 import os
+import secrets
 import shutil
 import socket
 import subprocess
@@ -42,22 +42,25 @@ PROSE_FIELDS = {
     ('emcon', 'confirm'): 'mARScom-apps docs/api.md, emcon',
 }
 
-STATIONS = ('TEST-APA', 'TEST-APB')
+PAIR_ID = 'TEST-' + secrets.token_hex(3).upper()
+STATIONS = (PAIR_ID + 'A', PAIR_ID + 'B')
 CALL_TIMEOUT_S = 15
 START_TIMEOUT_S = 30
 ARRIVAL_TIMEOUT_S = 60
 
 
 def contract_dir():
-    for d in (os.environ.get('MARSCOM_CONTRACT_DIR'), HERE / 'contract', HERE.parent / 'v1'):
-        if d and (Path(d) / 'core-api.json').is_file():
-            return Path(d)
-    raise AssertionError('no contract: set MARSCOM_CONTRACT_DIR to a folder with core-api.json and interfaces.json')
+    default = HERE / 'contract' if (HERE / 'contract').is_dir() else HERE.parent / 'v1'
+    return Path(os.environ.get('MARSCOM_CONTRACT_DIR', default))
 
 
 def load_contract():
-    d = contract_dir()
-    return json.loads((d / 'core-api.json').read_text()), json.loads((d / 'interfaces.json').read_text())
+    directory = contract_dir()
+    interfaces = json.loads((directory / 'interfaces.json').read_text())
+    operator = interfaces['operator']
+    if operator['commands'] != 'core-api.json' or 'loopback TCP 4100 JSON lines' not in operator['transports']:
+        raise AssertionError('the operator profile does not declare the loopback JSON lines API')
+    return json.loads((directory / operator['commands']).read_text()), interfaces
 
 
 # ---- reading a reply by the rules of core-api.json's doc ----
@@ -147,19 +150,26 @@ def check_reply(api, cmd, reply):
 def free_pair():
     """Two consecutive free loopback ports: the pair answers on P and P+1."""
     for _ in range(50):
-        with socket.socket() as s:
-            s.bind(('127.0.0.1', 0))
-            p = s.getsockname()[1]
-        if p >= 65535:
-            continue
-        try:
-            with socket.socket() as a, socket.socket() as b:
-                a.bind(('127.0.0.1', p))
-                b.bind(('127.0.0.1', p + 1))
-            return p
-        except OSError:
-            continue
+        with socket.socket() as a, socket.socket() as b:
+            a.bind(('127.0.0.1', 0))
+            port = a.getsockname()[1]
+            if port < 65535:
+                try:
+                    b.bind(('127.0.0.1', port + 1))
+                    return port
+                except OSError:
+                    pass
     raise AssertionError('no two free consecutive loopback ports')
+
+
+def stop_core(proc):
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
 
 
 class Line:
@@ -173,11 +183,17 @@ class Line:
         self.file.write(json.dumps(request).encode() + b'\n')
         self.file.flush()
         line = self.file.readline()
-        if not line:
-            raise AssertionError(f'the core closed the line on {request}')
+        if not line.endswith(b'\n'):
+            raise AssertionError(f'{request["cmd"]}: incomplete reply')
         reply = json.loads(line)
         if not isinstance(reply, dict) or not isinstance(reply.get('ok'), bool):
-            raise AssertionError(f'{request["cmd"]}: a reply without a bool ok: {line[:200]!r}')
+            raise AssertionError(f'{request["cmd"]}: a reply without a bool ok')
+        if reply.get('store_mode') != 'real':
+            raise AssertionError(f'{request["cmd"]}: expected the fresh core store')
+        if not reply['ok']:
+            error = reply.get('error')
+            if not isinstance(error, str) or not error.strip() or error.lower().startswith(('unknown cmd', 'not done:')):
+                raise AssertionError(f'{request["cmd"]}: missing error, unknown command or core error')
         return reply
 
     def close(self):
@@ -190,49 +206,54 @@ class CoreClient(unittest.TestCase):
     def setUpClass(cls):
         cls.api, cls.interfaces = load_contract()
         core = os.environ.get('GALE_REHEARSE_CORE') or os.environ.get('PNA_CORE_BIN')
-        if not core or not os.access(core, os.X_OK):
+        if not core or not Path(core).is_file() or not os.access(core, os.X_OK):
             raise AssertionError('no core: set GALE_REHEARSE_CORE (or PNA_CORE_BIN) to the candidate appliance-core')
-        services = Path(os.environ.get('GALE_CLIENT_SERVICES_DIR') or HERE / 'fixtures' / 'services')
-        if not any(services.glob('*.json')):
+        services = Path(os.environ.get('GALE_CLIENT_SERVICES_DIR', contract_dir() / 'services'))
+        tables = list(services.glob('*.json'))
+        if not tables:
             raise AssertionError(f'no service tables in {services}: set GALE_CLIENT_SERVICES_DIR')
-        cls.work = tempfile.mkdtemp(prefix='core-client-')
-        # The core may write to the directory it is given: it gets a copy, never the tree.
-        services = Path(shutil.copytree(services, Path(cls.work) / 'services'))
-        db = Path(cls.work) / 'db'
-        db.mkdir()
-        cls.port = free_pair()
-        cls.log = open(Path(cls.work) / 'core.log', 'wb')
-        cls.proc = subprocess.Popen(
-            [core, '--loopback-pair', ','.join(STATIONS), '--loopback-bps', '0', '--api-port', str(cls.port),
-             '--db-dir', str(db), '--services-dir', str(services), '--services-unlocked'],
-            stdout=cls.log, stderr=subprocess.STDOUT)
-        cls.a = cls.b = None
-        deadline = time.monotonic() + START_TIMEOUT_S
-        while time.monotonic() < deadline:
-            if cls.proc.poll() is not None:
-                raise AssertionError(f'the core stopped at start, exit {cls.proc.returncode}: see {cls.log.name}')
-            try:
-                cls.a, cls.b = Line(cls.port), Line(cls.port + 1)
-                break
-            except OSError:
-                time.sleep(0.2)
-        if not cls.a:
-            cls.tearDownClass()
-            raise AssertionError(f'the core did not answer on {cls.port} within {START_TIMEOUT_S} s')
 
-    @classmethod
-    def tearDownClass(cls):
-        for line in (cls.a, cls.b):
-            if line:
-                line.close()
-        if getattr(cls, 'proc', None) and cls.proc.poll() is None:
-            cls.proc.terminate()
-            try:
-                cls.proc.wait(10)
-            except subprocess.TimeoutExpired:
-                cls.proc.kill()
-        if getattr(cls, 'log', None):
-            cls.log.close()
+        # Class cleanups also run on startup failure. Stop the child before removing its private home and store.
+        stack = contextlib.ExitStack()
+        cls.addClassCleanup(stack.close)
+        work = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='core-client-')))
+        copies = work / 'services'
+        copies.mkdir()
+        for table in tables:
+            shutil.copyfile(table, copies / table.name)
+        db = work / 'db'
+        db.mkdir()
+        port = free_pair()
+        proc = subprocess.Popen(
+            [str(Path(core).resolve()), '--loopback-pair', ','.join(STATIONS), '--loopback-bps', '0',
+             '--api-port', str(port), '--db-dir', str(db), '--services-dir', str(copies), '--services-unlocked'],
+            cwd=work, env={'HOME': str(work), 'TMPDIR': str(work), 'PATH': os.defpath},
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        stack.callback(stop_core, proc)
+        deadline = time.monotonic() + START_TIMEOUT_S
+        for name, number, station in zip(('a', 'b'), (port, port + 1), STATIONS):
+            while time.monotonic() < deadline:
+                if proc.poll() is not None:
+                    raise AssertionError(f'core stopped during startup (exit {proc.returncode})')
+                try:
+                    line = Line(number)
+                except ConnectionRefusedError:
+                    time.sleep(0.1)
+                    continue
+                stack.callback(line.close)
+                # A port can be taken between bind and launch. Verify both fresh identities before any changes.
+                status = line.call({'cmd': 'status'})
+                if (not status['ok'] or status.get('station') != station or status.get('emcon') is not True
+                        or status.get('store_mode') != 'real' or status.get('modem') != 'loopback'
+                        or status.get('emcon_cause') != 'restart' or proc.poll() is not None):
+                    raise AssertionError('expected the new loopback pair in restart EMCON')
+                errors = check_reply(cls.api, 'status', status)
+                if errors:
+                    raise AssertionError(errors)
+                setattr(cls, name, line)
+                break
+            else:
+                raise AssertionError(f'core did not start within {START_TIMEOUT_S} s')
 
     def conforming(self, line, request):
         reply = line.call(request)
