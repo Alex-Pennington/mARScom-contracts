@@ -263,3 +263,62 @@ change.
 - A burst without ARQ. Not read for this design.
 - The pr1 branches `integ/c14-0101` change station and link. They are not in the
   Saga bare repositories, so this read is of main.
+
+## The channel with bytes: Alex's model and the attack
+
+Alex, 2027-01-02:
+
+- "i agree with te model minus the actual audio demod... would that work?
+  attack that"
+- "vpn"
+- "VPN TAP or TUN no addresses use udp"
+
+The model: one channel on the internet that all the stations use as an ALE
+channel. It carries bytes, not audio. It is on a VPN. The stations send UDP and
+use no IP address for each other. The ALE address is the address.
+
+### Attacks that failed
+
+1. "ALE needs tones." The ALE protocol is separate from the audio. mARScom-link
+   `src/ale_link.h` says: "No sockets, no clock, no radio: the driver passes the
+   time in ..., hands over decoded words, says when the channel is busy ... and
+   takes the frames to transmit." `tests/ale_link_test.cpp` drives two of them
+   with no audio.
+2. "The 5066 node needs a slow modem." The node accepts `data_rate` up to
+   100000000 (`src/s5066_node.cpp:239`), and the test channel carries its
+   frames as bytes.
+
+### Real problems
+
+1. The internet has no shared channel. A TAP VPN solves this: it is one Ethernet
+   segment, so a UDP broadcast or multicast datagram reaches all the stations
+   with no list. A TUN VPN carries IP packets from one station to one station,
+   and in general it does not pass a broadcast between stations. WireGuard is
+   TUN only. Not read: which VPN the estate uses.
+2. The safety gates assume a transmitter (grant, operator's y, radio silence,
+   transmit gap, frequency rules, dummy load check). Each exception for the
+   internet channel is a change in the code that protects the real transmitter.
+3. A channel with no frequency breaks the formats (channel table, the core's
+   plan, the scanner). A false frequency is dangerous, because a radio can tune
+   to it. With UDP, the channel has a natural identifier: a port, or a
+   multicast group.
+
+### What "no addresses" changes
+
+With no IP address for each station, the VPN proves only that a station is a
+member. It does not prove which member. A member can send with the ALE address
+of a different member. This is the same as on a radio channel.
+
+### Smaller points
+
+- A TAP VPN has a server that connects the stations. If it stops, the channel
+  stops, and ALE goes to a radio channel.
+- UDP can lose a datagram. ARQ repairs that. A message without ARQ can be lost,
+  as on radio.
+- One datagram must be smaller than the VPN's packet size. A 5066 frame is at
+  most about 1 kB, so it fits.
+- The controller already reads multicast on a named interface:
+  `audio-source = rtp:GROUP:PORT[:IFACE]` (mARScom-station `tools/gale_rx.py`).
+- The ALE and 5066 timers are set for radio. The core sends on one link at a
+  time. Messages without ARQ need a byte path. Third-party rules apply at the
+  far gateway.
