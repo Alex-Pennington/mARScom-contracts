@@ -86,3 +86,79 @@ is a Network function by the model and an application module by the file.
 - The standards text (141B Appendix D, STANAG 5066) was not read in this work.
   The statements on Level 2 and Level 4 come from the handoff of 2027-01-01.
 - mARScom-station, mARScom-link and mARScom-web were not read.
+
+## Second question: the IP backhaul as an ALE channel
+
+Alex, 2027-01-02: "what is the ip backhaul was an ALE channel", then "simulate",
+then "for instance if we connectred all the statiuons via audio/ip in ALE CHAN
+IP or the like". In the question dialog he chose: the IP path is a simulated
+channel. This section is research on that design. Nothing was run.
+
+More commits read for this section: mARScom-station main 8a2b7cd and
+mARScom-link main 91a129c. Alex approved the read in the question dialog.
+
+### Answer
+
+With audio over IP on a channel named IP, the backhaul touches the system at the
+lowest level: the audio border between the radio (L0) and the modem (L1A and
+L1B). All the layers above it stay as they are: the modem, ALE calling and LQA,
+the 5066 node and its ARQ, the controller's gate and grants, the service tables,
+the core and the forwarding rules. The internet is then one more radio.
+
+The parts exist already, as the air of the T1 stand:
+
+- The station controller takes its receive audio from an RTP stream:
+  `audio-source = rtp:GROUP:PORT[:IFACE]` (`tools/gale_rx.py:244`, `:2886`), and
+  `ale-audio-source` for the ALE link (`:271`).
+- The radio head on Har (the Pi and the FT-857D) already gives its receive audio
+  as RTP, with `tools/rtp_send.py` (`tools/radio_head.py`, header).
+- `ale-link` has no radio control. It reads audio and writes audio
+  (mARScom-link `src/ale_link.cpp`, header).
+- The stand's air, `tests/rt_air.py`, sends each keyed burst as RTP to the far
+  station. It knows the dial of each burst, so it can carry more than one
+  channel. The stand has a third station that hears the same multicast group
+  (`tests/rt_stand.py`, `RELAY_DEST`).
+
+### The three levels compared
+
+| Point | Second link in the core | 5066 records on TCP (`s5066-channel`) | Audio over IP on an ALE channel |
+|---|---|---|---|
+| Level | L3 to L2C border | L2C, below the 5066 node | L0 to L1 border, the audio |
+| Core change | Two links, link selection | None found | None found |
+| Forwarding rule | New field | None | None: the peer is an ALE address |
+| ALE calls and LQA | Not used | Not carried | Carried as tones |
+| Stations on one path | Each pair has a connection | Two only (`--a`, `--b`) | All stations on one audio bus |
+| Service guard | Service must travel with the message | By channel | By channel: one IP channel for each service |
+| Speed | Internet speed | Set by `--rate` | Modem speed, and each call needs ALE link time |
+| Exists today | `S5066Client` as a pattern | T1 stand, `127.0.0.1` only (`tools/arq_ctl.py:1051`) | T1 stand air, on one host |
+
+### What the audio design needs
+
+1. A transmit path to the bus. Today a burst is played by `aplay` under gale-key
+   or sent to the Pi by `draws-send`. The stand replaces `aplay` with a fake.
+   The product needs a radio type that sends the burst as RTP and keys nothing.
+2. An audio bus for more than two stations on the VPN. `audio-source` accepts
+   only a multicast group. A VPN that does not carry multicast needs a relay
+   that mixes the transmitters.
+3. A receiver that stays on the IP channel. A radio that scans HF cannot also
+   listen to the bus. The radio table must hold an IP receiver that does not
+   scan.
+4. A channel entry with no frequency. The controller's frame checks (radio on
+   its channel, the table, the tuner) must pass for it.
+5. A hard separation of the two transmit paths: a burst for the IP channel must
+   not key the radio, and a burst for a radio channel must not go to the bus.
+6. Bandwidth. RTP L16 at 48 kHz mono is about 770 kbit/s, continuously, for
+   each stream. A lower rate or a codec is not tested with the modems.
+
+### Limits of the audio design
+
+- The data rate is the HF modem rate. The internet hop is as slow as a radio hop
+  with a perfect signal.
+- One transmitter at a time on the bus, as on one frequency. Two stations that
+  key together collide.
+- The core has one link and one "on air" state, so HF and IP sends cannot go at
+  the same time. Not checked: whether the controller can run two ALE links.
+- Radio silence (EMCON), the grants and the transmit gap hold an IP send as they
+  hold a radio send. That is what the code does. Whether it is wanted is Alex's
+  decision.
+- Authentication is only the VPN. A host on the bus can send audio as any call.
