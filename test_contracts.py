@@ -46,6 +46,12 @@ class Contracts(unittest.TestCase):
         for name in ('guide_page_get', 'guide_page_put', 'guide_page_reset'):
             self.assertEqual(set(api['commands'][name]), {'class'})
 
+    def test_ale_channel_is_a_label(self):
+        """state is always there; the level and the word are left out when the controller gave none (link#14)."""
+        types = read('v1/core-api.json')['types']
+        self.assertEqual(types['AleChannel']['fields'], {'state': 'string', 'over_db': 'number', 'why': 'string'})
+        self.assertEqual(types['AleChannel']['optional'], ['over_db', 'why'])
+
     def test_guide_vectors(self):
         data = read('v1/guide-vectors.json')
         cards, names, seen = data['cards'], set(), set()
