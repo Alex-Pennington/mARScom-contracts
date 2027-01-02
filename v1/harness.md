@@ -26,8 +26,8 @@ The harness uses these and no other part of the program.
 
 | Surface | Definition | Use |
 |---|---|---|
-| Screen | Tags `data-testid` and `data-text-id`, and the [key list](key-list.md). Keys go through the walk relay of the screen | PAGE presses and reads |
-| Operator API | [core-api.json](core-api.json), loopback TCP 4100 or WebSocket `/ws` ([interfaces.json](interfaces.json)) | Commands of class `read` |
+| Screen | Tags `data-testid` and `data-text-id`, the [key list](key-list.md) and the [screen rules](screen.md). Keys go through the walk relay of the screen | PAGE presses and reads |
+| Operator API | [core-api.json](core-api.json), loopback TCP 4100 or WebSocket `/ws` on port 4101 ([interfaces.json](interfaces.json), [screen.md](screen.md)) | Commands of class `read` |
 | Installer | `scripts/install.sh` of the station repo, run as a program | INSTALL |
 
 Installer options: `--fresh`, `--verify`, `--dry-run`, `--station-files DIR`, `--screen monitor|none`, `--stage N`,
@@ -37,7 +37,7 @@ failure and 2 for a refusal or an unknown option.
 The end of a run can send `emcon` off and `standing_off`, so that no station stays silent or answers calls. No
 other harness code sends a command of class `change`. To do an act, a step presses the key that the screen shows.
 
-The tag list and the walk relay protocol are not yet in this repo. Publish them here before a repair that needs them.
+The tags a reader may use are in [screen.md](screen.md). Publish the walk relay protocol here before a repair needs it.
 Until a repair removes it, an import of these or of a key table from the web repo is an exception.
 
 ## Address
