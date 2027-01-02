@@ -1,0 +1,121 @@
+# Plan: a VPN channel between mARScom gateway stations
+
+Written 2027-01-02. This is a plan for Alex to read. Nothing in it is approved
+for building. The research and its code references are in
+`2027-01-02-ip-backhaul-layers-and-routing.md`, in this directory.
+
+## Goal
+
+Gateway stations exchange messages on the internet, as the last link in the
+chain. The system uses that link as it uses a radio channel.
+
+## Alex's rulings (2027-01-02, his words)
+
+1. "it must start at as an ALE channel"
+2. "i agree with te model minus the actual audio demod": all stations use one
+   channel as an ALE channel, and the channel carries bytes, not audio.
+3. "VPN TAP or TUN no addresses use udp", then "ok lets stick with vpn upd
+   broadcast"
+4. "give vpn a freqwuency and a 'radio'"
+5. "plan on using a frequency like an ipaddress or somehting the like."
+6. "this wuld be another vpn"
+7. "use a vpn with tap in the plan"
+
+## The design
+
+- A VPN with TAP connects the gateway stations. It is a VPN of its own. It is
+  not the estate's VPN.
+- On that VPN, a station sends a UDP broadcast. All the stations receive it. A
+  station uses no IP address for a different station.
+- The channel table of a service has one row for the VPN channel. Its frequency
+  field holds a value like an IP address. No real radio can accept that value.
+- The radio table has one entry for the VPN. It is the 'radio' of the VPN
+  channel.
+- A station calls a different station on the VPN channel by its ALE address.
+  ALE makes the link with no tones. The ALE frames go as bytes in UDP.
+- The message then goes on the link through the 5066 node, as bytes in UDP.
+- If a call on the VPN channel gets no answer, ALE goes to a radio channel.
+
+## What does not change
+
+- The messaging core and its one link to the station controller.
+- The forwarding rules. The other gateway is an ALE address.
+- The service check. The VPN channel belongs to one service.
+- The modems, the radios and the keying of a real transmitter.
+
+## The work, by part
+
+Each item names the part that assumes a radio today. The research file gives the
+file and the line.
+
+1. The VPN (new, no repository yet)
+   - A VPN with TAP, with a server that all the gateway stations can reach.
+   - A test that one UDP broadcast from one station reaches all the others.
+2. The channel table and the service tables (mARScom-station)
+   - Permit a frequency value outside HF for the VPN row.
+   - Permit a transmission on that value in the service table.
+   - Keep the VPN row out of the tuner, the radio head's frequency list and the
+     scan plan of a real receiver.
+3. The VPN 'radio' (mARScom-station)
+   - A third kind of radio entry. It accepts a tune to the VPN value and reports
+     the same value. It keys nothing.
+   - The controller selects it for the VPN row only, by the frequency range.
+4. The ALE link with no tones (mARScom-link, mARScom-station)
+   - A link program that uses the ALE protocol code with bytes in UDP in place
+     of audio. It has the same control commands as the 2G link program.
+   - A flag in the channel row that permits this link kind on the row.
+   - A quality value for the VPN channel, so that ALE selects it first.
+5. The traffic path (mARScom-station)
+   - The controller selects the path for 5066 frames by the channel of the ALE
+     link: the radio, or UDP broadcast on the VPN.
+   - A path for a message that does not use ARQ.
+6. The contracts (mARScom-contracts)
+   - The controller operations and the layer lists change with items 2 to 5.
+   - The operator API changes only if the operator must see the VPN channel in
+     a new field.
+
+## Sequence
+
+1. The VPN and the broadcast test. It needs no change to mARScom.
+2. Two stations on the test stand with the VPN channel, no real radio.
+3. The guards against a real transmitter, with tests that try to key a radio
+   through the VPN channel and must fail.
+4. Three stations, then a message that is forwarded from a radio channel to the
+   VPN channel.
+5. Two real gateway stations.
+
+## Decisions for Alex
+
+1. Does the rule "no route between services, ever" permit the VPN channel as a
+   channel of one service?
+2. Does radio silence (EMCON) hold a send on the VPN channel? The code holds it
+   today.
+3. Gateway stations only, or may a user station with internet be on the
+   channel?
+4. Who operates the VPN, and which host has its server?
+5. One guard or two between the VPN channel and a real radio: the frequency
+   value only, or a channel kind first and the frequency value second.
+
+## Risks
+
+- The work is in the code that keys the transmitter. An error there can key a
+  radio without a grant.
+- With no addresses, the VPN proves only that a station is a member. A member
+  can send with the ALE address of a different member.
+- The VPN has one server. If it stops, the VPN channel stops. Radio stays.
+- A value that starts with 10 as an IP address is 168 MHz to 185 MHz as a
+  frequency. A radio with VHF can accept it. Use a value that no radio in a
+  radio table accepts.
+- A message that arrives on the VPN can go out on an amateur band at the far
+  gateway. The third-party rules apply there.
+- The station records must not show a radio frequency for a send on the VPN.
+
+## Limits of this plan
+
+- It comes from a read of the main branches on 2027-01-02: contracts 9d9e52e,
+  network 38513ec, apps 6b40175, station 8a2b7cd, link 91a129c. The pr1 repairs
+  change network, link and station. Read the new main before work starts.
+- Not read: how a station answers a call, how the scanner treats a row that no
+  radio scans, and the path of a message without ARQ.
+- Nothing was built or run. The statements on VPN types are from general
+  knowledge and were not tested.
