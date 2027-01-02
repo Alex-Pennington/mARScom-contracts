@@ -454,6 +454,43 @@ it in the core and leaves the key path as it is.
   operations.
 - The pr1 repairs. They change this code.
 
+## Way A and Way B compared
+
+Alex, 2027-01-02: "compare and contrast the two options". From the same read.
+Nothing was built or run.
+
+| Point | Way A: one controller, two main radios | Way B: two controllers, one for each radio |
+|---|---|---|
+| The code that keys a transmitter | Changes | Does not change |
+| The rule "the controller keys one radio" | Goes away | Stays true |
+| Where the work is | The station controller, one object of about 7000 lines | The core: two controller links in place of one |
+| Who selects the radio for a message | The controller, by the channel. ALE can go from the VPN channel to a radio channel | The core. ALE in one controller cannot go to a channel of the other controller |
+| Alex's model "the system selects the VPN as it selects a channel" | Kept fully | Kept inside each controller. Between the two radios, the core selects |
+| Change to the core | None found | One link becomes two: the send state, radio silence, the grants, the status, the wait for a link, the acknowledgement on the correct link |
+| Change to the contracts | The controller operations | The operator API, which has a closed status reply |
+| Two sends at the same moment | No: the core has one send state | Possible, if the core has a send state for each link |
+| A failure of one radio's software | Stops the two radios | Stops one radio |
+| First step that can be tested | After the controller is changed | A station with only the VPN radio, with no change for two radios |
+| Use with no VPN | Two HF radios under one ALE | Two HF radios, each with its own ALE |
+| Parts to install and operate at a station | One controller | Two controllers, two sets of settings |
+| Agreement with the API guide | The guide does not forbid it | The guide gives "link selection (which link controller carries the traffic)" to the core |
+
+Where they are the same: the VPN radio kind, the VPN host, the setup files and
+the frequency rule are necessary in the two ways. The pr1 repairs change the
+station controller and the core, so each way starts from the new main.
+
+The main contrast: Way A keeps the design that Alex described, where ALE selects
+the VPN as one more channel, and it pays with changes in the code that keys a
+transmitter. Way B keeps that code as it is, and it pays with the selection
+between the radios in the core. That is the first design of the handoff again,
+one level lower.
+
+Recommendation (mine, not ruled on): start with the step that the two ways
+share, a station with only the VPN radio. It proves the VPN radio and the VPN
+host, and it needs no decision between A and B. Then decide. If the fallback
+from the VPN to radio by ALE is the important property, Way A gives it. If the
+safety of the key path is the important property, Way B gives it.
+
 ## The cost in numbers (estimates, not measured)
 
 - About 770 kbit/s during a transmission. A short message is about 1 MB to
