@@ -205,3 +205,61 @@ What this does not have today:
    modem audio, not through the 5066 node. Not read for this design.
 5. The handoff's objection to its design 3 stays: the 5066 node runs its HF ARQ
    and its HF timers on a path that loses nothing.
+
+## Alex's ruling: it starts as an ALE channel
+
+Alex, 2027-01-02: "it must start at as an ALE channel". The design starts at the
+ALE channel. The internet path is a row in the channel table of a service, and
+the station reaches a peer on it with an ALE link, as on a radio channel.
+
+This section follows one link claim through the station controller
+(mARScom-station main 8a2b7cd) and names each place that assumes a radio. It is
+research. It is not a plan.
+
+### The path of a link claim today
+
+`ale_ctl.py:925` (`set_up`) does these steps in sequence:
+
+| Step | Code | What it assumes | For an IP channel |
+|---|---|---|---|
+| 1. Select the channel | `ale_ctl.py:930`: the channel named, else the best by LQA, else the service's send channel | A label of the service | No change: the IP channel is a label |
+| 2. Find the row | `gale_rx.py:4701` (`channel_of`) | The row belongs to the service | No change |
+| 3. Is ALE allowed on the row | `ale_ctl.py:461`: the row flag `ale_<generation>` | Generations `2g` and `3g` | A flag for the IP link kind |
+| 4. Service table rules | `gale_rx.py:4732` (`table_refusal`) | The row has the service's mode, and its dial passes the key rules | A rule that allows a row with no dial |
+| 5. Pick the radio and tune | `gale_rx.py:4715` (`pick_radio`), `:5471` (`claim_tune`) | A radio whose range holds the dial; tune and read back | A radio entry for the internet path; no tune |
+| 6. Make the link | `ale_ctl.py:830-847`: `LINK ADDR` to the link program | `ale-link` (2G) or RLSU (3G), each a program with a control socket | A link program that makes the link with no tones |
+| 7. Key each frame | `ale_ctl.py` `order_frame`: each frame is a WAV, keyed as one order | gale-key or the radio head | No key |
+| 8. Carry the traffic | `arq_ctl.py:1431` (gate), `:1045` (air) | One air for the station | The air selected by the channel of the link |
+
+Step 1 is where your idea fits with no change. The rest are the places to
+change.
+
+### Three findings
+
+1. The channel row must have a dial in HF and a mode from a fixed list
+   (`channels.py:96-100`). This is the first place that refuses an IP channel.
+   A row with no frequency is a change to the channel table format, and the
+   core's copy of the plan (`src/channels.h` in mARScom-network) has the same
+   form.
+2. The controller already picks a radio for each row (`pick_radio`). So an
+   internet path as one more entry in the radio table is the pattern that is
+   there. Skuld's fact agrees: Gangleri keys through gale-key and Har through
+   the radio head.
+3. The link program is already one of a set. `ale_ctl.py:443-464` has
+   "generations": `2g` (`ale-link`) and `3g` (RLSU). Each is a program behind
+   the same control lines (`LINK`, `RELEASE`, `LINKED`, `UNLINKED`), and each
+   row has a flag for each generation. A link kind for the IP channel that
+   speaks the same control lines goes in the same place.
+
+### Not known
+
+- LQA. The ranking uses only 2G measurements (`ale_ctl.py:904-923`). An IP
+  channel has no BER and no SINAD. How it ranks against a radio channel is a
+  decision.
+- Scanning. Not read: how the scan plan and the scanner treat a row that no
+  radio scans.
+- The called station. Not read: how a station answers a call on the IP channel
+  (`answer_claim`, the `ale` grant).
+- A burst without ARQ. Not read for this design.
+- The pr1 branches `integ/c14-0101` change station and link. They are not in the
+  Saga bare repositories, so this read is of main.
