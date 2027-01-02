@@ -338,8 +338,9 @@ This does not change the largest gap: one radio for each controller.
 ## First: a station with two radios
 
 Alex, 2027-01-02: "ok, so this design really bears on addin the abilityo to have
-two radios first". So the first step of this plan is not the VPN. It is a
-station controller that can transmit on two radios.
+two radios first". Then: "two tx/rx". So the first step of this plan is not
+the VPN. It is a station controller with two radios, and each one transmits and
+receives.
 
 What the controller has for more than one radio today (mARScom-station main
 8a2b7cd; the design text says "nothing assumes there is only one"):
