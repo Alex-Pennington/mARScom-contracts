@@ -95,16 +95,20 @@ file and the line.
    that the softweare makes, thats in the setup fiels and config, and needs to
    stay that way". So the software has no rule for gateway or user station.
    Membership is only setup and configuration.
-4. Guards between the VPN channel and a real radio. Answer: "2 it could even
-   start with VPN10.10.10.10:255.255.255.254 etc". So there are two guards: a
-   kind of its own first, and a value that no radio accepts second.
+4. Guards between the VPN channel and a real radio. The dialog gave "Two
+   guards" as its first option and "One guard" as its second. Answer: "2 it
+   could even start with VPN10.10.10.10:255.255.255.254 etc". Then, in the
+   chat: "option 2, one guard". So there is one guard: the value in the
+   frequency field. An earlier version of this file read the "2" as two guards.
+   That was an error of the writer.
 
-What answer 4 suggests (mine, not ruled on): the value in the frequency field
+What the answer suggests (mine, not ruled on): the value in the frequency field
 of the VPN row is text that starts with `VPN`, then an address and a mask. Text
 that starts with `VPN` is not a number of Hz. Code for a real radio cannot read
-it as a frequency, so the value itself shows the kind. The frequency field is a
-whole number of Hz in each format today. A text value is a change to the
-channel table format, to the core's copy of the plan, and to each place that
+it as a frequency. So this one value keeps the VPN channel apart from a real
+radio, and it does not depend on the range in a radio table. The frequency
+field is a whole number of Hz in each format today. A text value is a change to
+the channel table format, to the core's copy of the plan, and to each place that
 reads the field.
 
 ## Still open for Alex
