@@ -1,5 +1,8 @@
+import ast
 import hashlib
+import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 from jsonschema import Draft202012Validator as Validator
@@ -22,6 +25,16 @@ def guide_members(cards, vector, page):
     if cards[ste].split('\n')[0] != mark:
         return served | dict(stale=True)
     return dict(language='ste', fallback=False, stale=False)
+
+
+CLIENT = Path(__file__).parent / 'client/test_core_client.py'
+
+
+def load_client():
+    spec = importlib.util.spec_from_file_location('core_client', CLIENT)
+    client = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(client)
+    return client
 
 
 class Contracts(unittest.TestCase):
@@ -106,20 +119,18 @@ class Contracts(unittest.TestCase):
         self.assertEqual(len({v['evidence'] for v in vectors}), len(vectors))
         self.assertEqual({v['event'] for v in vectors if v['evidence']=='receipt'}, {'qsl_received'})
 
-
     def test_independent_client(self):
-        """contracts#3: the client uses the standard library and the contract only, and reads replies by the doc."""
-        import ast
-        import importlib.util
-        import sys
-        path = Path(__file__).parent / 'client/test_core_client.py'
-        tree = ast.parse(path.read_text())
+        """The acceptance client must stay independent of both the core and the screen."""
+        tree = ast.parse(CLIENT.read_text())
         names = {a.name.split('.')[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-        names |= {n.module.split('.')[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                self.assertEqual(node.level, 0, 'no relative imports')
+                names.add(node.module.split('.')[0])
         self.assertLessEqual(names, set(sys.stdlib_module_names))
-        spec = importlib.util.spec_from_file_location('core_client', path)
-        client = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(client)
+
+    def test_client_types(self):
+        client = load_client()
         types = dict(R={'fields': {'a': 'number', 'b': 'string|null', 'c': '(R|S)[]'}, 'optional': ['c']},
                      S={'open': True, 'fields': {'x': 'bool'}})
         self.assertEqual(client.conform(types, {'a': 1, 'b': None}, 'R', 'r'), [])
@@ -127,10 +138,31 @@ class Contracts(unittest.TestCase):
         self.assertTrue(client.conform(types, {'a': True, 'b': None}, 'R', 'r'))
         self.assertTrue(client.conform(types, {'a': 1}, 'R', 'r'))
         self.assertTrue(client.conform(types, {'a': 1, 'b': None, 'z': 0}, 'R', 'r'))
+        self.assertTrue(client.conform(types, {'a': 1, 'b': 'ok', 'c': [{'x': 1}]}, 'R', 'r'))
+        self.assertTrue(client.conform(types, {}, 'Unknown', 'r'))
+
+    def test_client_requests(self):
+        client = load_client()
         api = read('v1/core-api.json')
         for cmd, field in client.PROSE_FIELDS:
             self.assertIn(cmd, api['commands'])
             self.assertNotIn(field, api['commands'][cmd].get('request', {}).get('fields', {}))
+
+        for cmd in client.MAY_REFUSE_EMPTY:
+            self.assertEqual(api['commands'][cmd]['class'], 'read')
+        client.check_request(api, dict(cmd='get', id='example'))
+        client.check_request(api, dict(cmd='net_open', name='TEST NET', roster='example'), change=True)
+        for request, change in [
+            (dict(cmd='get', read=False), False),    # change_when is by presence
+            (dict(cmd='emcon', on='N'), False),       # no changes during the read sweep
+            (dict(cmd='net_open', extra='x'), True),  # no unlisted prose fields
+            (dict(cmd='net_callup', text='x'), True), # missing required service
+            (dict(cmd='net_callup', service=1), True),
+            (dict(cmd='guide_get', id='MAIN', language=True), False),
+        ]:
+            with self.subTest(request=request), self.assertRaises(AssertionError):
+                client.check_request(api, request, change)
+
 
 if __name__ == '__main__':
     unittest.main()
