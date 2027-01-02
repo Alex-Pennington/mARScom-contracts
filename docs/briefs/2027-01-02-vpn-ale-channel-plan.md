@@ -291,6 +291,50 @@ New points to decide:
 This does not change the three large gaps: one radio for each controller, the
 frequency in HF, and the key and CAT.
 
+## The part that selects the sender is on the VPN host
+
+Alex, 2027-01-02: "so the 'mixer' would live on the vpn host". Nothing was
+tested.
+
+Result (mine): yes, and it is the better place.
+
+How it can work: each station sends its transmission to the VPN host. The host
+lets one sender through at a time. The host sends the result to all the
+stations.
+
+What this gives:
+
+- Each station gets one stream from one sender, the host. The station's reader
+  expects that today. So the receive side of the station needs no new part.
+- All the stations hear the same sender. The point "two stations can select
+  different senders" is gone.
+- The limit on the length of one transmission is in one place.
+- The VPN already stops when its host stops. So there is no new point of
+  failure.
+
+What it costs:
+
+- If the station reads the host's stream directly, the stream must be
+  continuous, because the reader stops after 2 s with no packet. At 48 kHz that
+  is about 8 GB for each station for each day. A small part at the station that
+  fills the silence removes this cost, and then the station has a new part
+  again.
+- The host sends a station its own transmission back, unless it sends a
+  separate stream to each station. The test stand's air sends a separate stream
+  to each station (`tests/rt_air.py`).
+- The audio goes through the host, so each transmission is later by two network
+  delays. The ALE reply times are about one second. Not measured.
+
+A pattern that is there already: for Har, the controller does not key a radio.
+It gives each transmission as a file to a remote unit, it sends a tune command
+to that unit, and it gets its receive audio as a stream from that unit
+(`tools/radio_head.py`). The VPN host can be such a unit, for all the stations
+together. The controller has this radio kind today (`draws-unit`). Not
+verified: if that radio kind can be used with no change. It also has its own
+proof of a dummy load and its own meters, which a VPN host does not have.
+
+This does not change the largest gap: one radio for each controller.
+
 ## The cost in numbers (estimates, not measured)
 
 - About 770 kbit/s during a transmission. A short message is about 1 MB to
