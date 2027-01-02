@@ -434,3 +434,85 @@ and to the mode rule. An error in a radio table then does not key a radio.
 
 Compare this read with the new main of network, apps, station and link. The
 pr1 repairs change them.
+
+## Tor and BitTorrent as alternatives with no server of ours
+
+Alex, 2027-01-02: "explor, tor, and torrent as non server dependedn
+al;ternitives. whild shot".
+
+Source: general knowledge of the two systems. Nothing was installed or tested,
+and no document was read for this section. Check each statement before a
+decision.
+
+The need: a channel that all the gateway stations are on, with no server that
+we must operate and that stops the channel when it stops.
+
+### Tor (onion services)
+
+How it would be used: each station is an onion service. A station connects to
+each other station through the Tor network.
+
+- Good: no server of ours. It works from behind a home router, a mobile network
+  or a satellite link, because each station only makes outgoing connections.
+- Good: the onion address of a station is its public key. So the address proves
+  which station it is. This solves the identity problem of the VPN with "no
+  addresses".
+- Good: the traffic is encrypted.
+- Bad: Tor carries TCP only. It does not carry UDP, and it has no broadcast. The
+  channel program must keep one connection to each other station and copy each
+  transmission to each connection. So each station needs the list of onion
+  addresses.
+- Bad: the delay is large, from some tenths of a second to some seconds, and it
+  changes. The ALE and 5066 timers are made for radio, so they can accept this.
+- Bad: it depends on the Tor network, which other persons operate. Some
+  networks block Tor.
+
+### BitTorrent (the DHT)
+
+The part that is useful is the DHT: the table that BitTorrent clients share to
+find each other with no tracker.
+
+How it would be used: each station announces itself in the DHT under one secret
+key for the channel. Each station finds the internet addresses of the others
+there. Then the stations send UDP to each other directly.
+
+- Good: no server of ours, and no list of members. A station needs only the
+  channel key. This is the nearest to "no addresses, use UDP".
+- Bad: it only finds stations. It does not carry the traffic, and it does not
+  encrypt or prove identity. We must add that.
+- Bad: direct UDP between two stations fails when the two are behind routers
+  that do not permit it. Mobile networks and satellite links are frequently of
+  this type. A ship is the most probable station to have this problem.
+- Bad: each station that knows the channel key can see the internet addresses
+  of all the stations.
+- Bad: a new station finds the DHT through start servers that other persons
+  operate.
+
+A second idea with BitTorrent: each message is a small torrent, and the group of
+stations is the swarm. Then all stations get each message, as on a shared
+channel. This is a message store, not an ALE channel, so it does not agree with
+"it must start as an ALE channel".
+
+### Comparison
+
+| Point | TAP VPN | Tor | BitTorrent DHT |
+|---|---|---|---|
+| Server of ours | Yes, one | No | No |
+| Depends on servers of other persons | No | Yes, the Tor network | Yes, to start |
+| Shared segment with broadcast | Yes | No | No |
+| UDP | Yes | No, TCP only | Yes |
+| Works behind a mobile or satellite link | Yes | Yes | Not always |
+| Proves which station | Only with addresses | Yes, by key | No |
+| List of members necessary | No | Yes | No, one channel key |
+| Delay | Small | Large | Small |
+
+### Conclusion (mine, not ruled on)
+
+- Neither one gives a shared segment. The channel program must do the copy to
+  all stations in each case.
+- Tor can carry the channel with no server of ours, and it solves identity. It
+  costs UDP and speed.
+- The DHT can find the stations with no list, but it cannot connect a station
+  behind a strict router.
+- Not examined, and possibly nearer to the need: a mesh VPN with a layer 2
+  mode and no single server.
