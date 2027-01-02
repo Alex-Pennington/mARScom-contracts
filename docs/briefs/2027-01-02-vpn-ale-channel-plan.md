@@ -369,6 +369,91 @@ and each place in the 11000 lines of the controller that uses "the radio".
 
 This step has a use with no VPN: a station with two HF radios.
 
+## What two radios that transmit and receive need in the controller
+
+Alex, 2027-01-02: "examine what two tx/rx radios needs in the controller". Read
+at mARScom-station main 8a2b7cd (`tools/gale_rx.py`, `tools/ale_ctl.py`,
+`tools/arq_ctl.py`, `tools/gale_key.py`, `docs/station-controller.md`) and
+mARScom-apps main 6b40175 (`appliance/src/main.cpp`). Nothing was built or run.
+The numbers below are counts of places in `gale_rx.py` that use a name. They
+show the size of the search, not the size of the work.
+
+### How the controller is made today
+
+The controller is one object (`Runner`, `gale_rx.py:3298`, about 7000 lines). It
+has one main radio and a list of other radios.
+
+- The main radio is the radio that transmits (`cat_radio_of`,
+  `gale_rx.py:2215`). All the machinery is for this radio.
+- The other radios (`self.others`, `gale_rx.py:4469`) are CAT radios that only
+  receive. The controller opens them and tunes them only for a claim.
+
+### What is for the main radio only
+
+| Part | In the code | Uses |
+|---|---|---|
+| The CAT connection, the last tune, the CAT errors | `self.cat`, `self.tuned`, `self.cat_stopped` | 48 |
+| "The radio the controller drives" | `self.cat_radio()` | 26 |
+| "This station is a radio head station" (one answer for the station) | `self.unit()`, `gale_rx.py:4610` | 32 |
+| The receive schedule, the park channel, the net that it follows | `self.sched`, `self.target`, `self.park`, `self.following` | not counted |
+| The recorder, its audio and the open recording | `self.rec`, `self.seg`, `audio-card`, `audio-source` | 20 and 22 |
+| ALE link control: one manager, and it takes the main radio | `self.ale`; `ale_ctl.py`, `radio()` | 90 |
+| The 5066 node and its air: one manager, fixed ports | `self.arq`; `arq_ctl.py:348` | 30 |
+| The tuner: one command that waits, one child | `self.tuner_pending`, `self.tuner_child` | 4 |
+| The dummy load proof of a radio head | `self.gate`, `self.gate_drv` | 5 |
+| The key program: one PTT port, one sound card | `gale_key.py:1707`, `:1719` | - |
+| The radio table rule: one radio that transmits | `gale_rx.py:2208` | 1 |
+
+### What is for each radio already
+
+- Claims and priority (`self.claims`, by radio name).
+- The selection of a radio for a channel (`pick_radio`).
+- The time of a key, for "our own transmission" (`key_state`, by radio name).
+- The folder for recordings (the `recordings_dir` column).
+- The core's folder for each radio (`--radio-recordings`).
+- The control socket and the SIS socket folder are settings, not fixed paths
+  (`control-socket`; the core's `--controller-sis-dir`).
+
+### Two ways to get two radios (mine, not ruled on)
+
+Way A: one controller with two main radios.
+
+- Each part in the table above becomes one for each radio.
+- The key program must key two radios, or two key programs must run.
+- The core stays as it is: one controller, and the controller selects the radio
+  by the channel.
+- All of this work is in the code that keys a transmitter. The rule "the
+  controller keys one radio" goes away, and each check that depends on it must
+  be found.
+
+Way B: two controllers, one for each radio.
+
+- Each controller stays as it is. The rule "the controller keys one radio" stays
+  true. The code that keys a transmitter does not change.
+- The two controllers can run on one host: the control socket and the SIS socket
+  folder are settings.
+- The core must then use two controllers. Today it has one controller socket,
+  one SIS socket folder and one link (`main.cpp:585`, `:114`; mARScom-network
+  `host/src/core.h:638`). It must select the controller for each message.
+- The API guide already puts this function in the core: "link selection (which
+  link controller carries the traffic)" (mARScom-apps `appliance/docs/api.md`,
+  "Services").
+- Radio silence, the grants, the status and the recordings then have two
+  sources in the core.
+
+The difference: Way A puts the work where the transmitter is keyed. Way B puts
+it in the core and leaves the key path as it is.
+
+### Not examined
+
+- How the core selects between two controllers for one service and one
+  destination. ALE selects a channel inside one controller today.
+- The live receivers with two audio streams.
+- The contract items. Way B changes the operator API (status, and the items in
+  `2027-01-02-ip-backhaul-contract-findings.md`). Way A changes the controller
+  operations.
+- The pr1 repairs. They change this code.
+
 ## The cost in numbers (estimates, not measured)
 
 - About 770 kbit/s during a transmission. A short message is about 1 MB to
