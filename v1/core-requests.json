@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "extends": "core-api.json",
+  "requests": {
+    "emcon": {
+      "fields": {"on": "string", "prepare_id": "string", "confirm": "string"},
+      "optional": ["on", "prepare_id", "confirm"],
+      "doc": "Omitting on reports the state. Y turns EMCON on. While EMCON is on, N asks a question and leaves it on. To answer, send N with the returned prepare_id and the operator's confirm. Y accepts the facts shown and N keeps EMCON on. If those facts changed the core asks again and EMCON stays on. Restart invalidates the question."
+    },
+    "net_open": {
+      "fields": {"name": "string", "roster": "string"},
+      "optional": ["roster"],
+      "doc": "Give the net a name. The optional roster is one comma-separated string. Collectives expand when the net opens."
+    },
+    "get": {
+      "fields": {"id": "string"},
+      "doc": "The message ID selects the message. The existing change_when rule for read still applies."
+    }
+  }
+}
