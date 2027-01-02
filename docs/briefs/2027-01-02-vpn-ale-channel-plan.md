@@ -491,6 +491,43 @@ host, and it needs no decision between A and B. Then decide. If the fallback
 from the VPN to radio by ALE is the important property, Way A gives it. If the
 safety of the key path is the important property, Way B gives it.
 
+## Alex's decision: Way B
+
+Alex, 2027-01-02, in the question dialog. Question: "For a gateway with an HF
+radio and the VPN radio: which way goes in the plan?" Answer: "Way B".
+
+So the plan is:
+
+- Each radio has its own station controller. A gateway has two controllers: one
+  for the HF radio and one for the VPN radio.
+- A controller stays as it is. The rule "the controller keys one radio" stays
+  true. The code that keys a transmitter does not change.
+- The core uses two controllers and selects the controller for each message.
+
+What follows (mine, not ruled on):
+
+- ALE does not go from the VPN channel to a radio channel, because the two
+  channels are in different controllers. The core must do that step. Not
+  designed: how the core tries the VPN first and the radio second. The
+  forwarding rules try their addresses in sequence today, but they do not name
+  a controller.
+- The core work is the list in "Gaps for design 1" of the handoff of
+  2027-01-01, for two controller links in place of one link and one internet
+  driver: a send state for each link, radio silence and the grants for each
+  controller, the status of each, the wait for a link, and the acknowledgement
+  on the link that the message came in on.
+- The contract items in `2027-01-02-ip-backhaul-contract-findings.md` apply
+  again: the closed status reply, the `Message` type, and the layer lists.
+
+The sequence is then:
+
+1. The VPN with TAP and the VPN host.
+2. The VPN radio kind in the station controller, and a station with only the
+   VPN radio. Two such stations exchange a message.
+3. The core with two controllers.
+4. A gateway with the HF controller and the VPN controller. A message goes from
+   a radio channel to the VPN and back.
+
 ## The cost in numbers (estimates, not measured)
 
 - About 770 kbit/s during a transmission. A short message is about 1 MB to
@@ -514,7 +551,7 @@ safety of the key path is the important property, Way B gives it.
 ## Open for Alex
 
 - The second part of ruling 13.
-- Point 1: how a gateway has the HF radio and the VPN radio.
+- How the core selects the VPN controller first and the radio controller second.
 - Point 4: a VPN frequency in HF, or a value outside HF that the tables permit.
 - Point 5: multicast on the VPN in place of broadcast.
 - If mARScom-modem can be read, for the reader of the stream.
