@@ -50,7 +50,7 @@ class Contracts(unittest.TestCase):
         """A core older than the round sends no `round`: a strict reader must accept its row (link#29)."""
         types = read('v1/core-api.json')['types']
         call = types['AleCallState']
-        self.assertEqual(call['optional'], ['round'])
+        self.assertIn('round', call['optional'])
         self.assertEqual(call['fields']['round'], 'AleRound|null')
         self.assertEqual(types['AleRound']['fields']['channels'], 'AleRoundChannel[]')
 
@@ -114,6 +114,20 @@ class Contracts(unittest.TestCase):
         self.assertEqual(len({v['evidence'] for v in vectors}), len(vectors))
         self.assertEqual({v['event'] for v in vectors if v['evidence']=='receipt'}, {'qsl_received'})
 
+
+    def test_listen_override_is_an_addition(self):
+        """MIL-STD-188-141B A.5.4.7.3: the operator's override is optional in the request and in the row."""
+        api = read('v1/core-api.json')
+        call = api['types']['AleCallState']
+        self.assertIn('listen_override', call['optional'])
+        self.assertEqual(call['fields']['listen_override'], 'bool')
+        request = api['commands']['ale_call_prepare']['request']
+        self.assertEqual(request['fields']['listen_override'], 'string')
+        self.assertIn('listen_override', request['optional'])
+        self.assertEqual(set(request['fields']) - set(request['optional']), {'service', 'to'})
+        self.assertIn('A.5.4.7.3', request['doc'])
+        self.assertIn('absent is N', request['doc'])
+        self.assertNotIn('request', api['commands']['ale_call_confirm'])
 
 if __name__ == '__main__':
     unittest.main()
