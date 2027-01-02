@@ -245,6 +245,52 @@ value outside HF closes all three, but the two tables must permit it.
 Point 1 and gaps A and B are in the controller itself: one transmitter, one
 key owner, one CAT radio. They are not closed by setup.
 
+## No mixing: a collision is dropped
+
+Alex, 2027-01-02: "what if we dont mix the audio and collisions just get
+dropped". It is a question, not a ruling. Nothing was tested.
+
+Result (mine): it works, and it is simpler. The VPN radio then does not add
+audio. It lets one sender through at a time.
+
+How it can work: each RTP sender has its own number in each packet. The VPN
+radio gives the station the audio of the first sender that starts. It drops the
+packets of each other sender until the first sender stops.
+
+Why the stack accepts it:
+
+- On a real radio a collision destroys the two transmissions. Here the first
+  one arrives. So this is not worse than radio.
+- The ALE program listens before it transmits. It hears the first sender, so it
+  waits.
+- A call that is lost gets no answer, and ALE calls again after a random time.
+- ARQ sends again what was lost. A message with no acknowledgement can be lost,
+  as on radio.
+- No mode that was read needs two signals at the same time.
+
+What it does not remove. The VPN radio must still:
+
+- give the station one continuous stream, with silence when no station
+  transmits,
+- leave out the station's own audio,
+- select the stream by the frequency of the channel.
+
+New points to decide:
+
+1. Which sender is dropped: the second one (the first wins), or the two. "The
+   first wins" is simpler and loses less. "The two" is nearer to radio, but the
+   start of the first transmission is already in the modem when the second one
+   starts.
+2. Two stations can select different senders, because the packets arrive at
+   different times. Radio has the same effect.
+3. A sender that does not stop holds the channel for all the stations. A limit
+   on the length of one transmission is necessary.
+4. The end of a transmission. The VPN radio must know it quickly: by a short
+   time with no packet, or by a mark in the last packet.
+
+This does not change the three large gaps: one radio for each controller, the
+frequency in HF, and the key and CAT.
+
 ## The cost in numbers (estimates, not measured)
 
 - About 770 kbit/s during a transmission. A short message is about 1 MB to
