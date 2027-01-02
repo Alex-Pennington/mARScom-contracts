@@ -6,6 +6,22 @@ building. The research and its code references are in
 `2027-01-02-ip-backhaul-layers-and-routing.md`, in this directory. The earlier
 versions of this plan are in the history of this file.
 
+## Status: stopped by Alex, 2027-01-02
+
+Question in the dialog: "What do I do with the plan now?" Alex: "none of this is
+worth moving forward on.  if we truly wanted to route messages we should do it
+at the messaging core layer and make the METRIC for the route have a higher
+priority".
+
+- This plan does not go forward. No part of it is approved. The text below is a
+  record of the examination and of why it stopped.
+- The direction that Alex names is routing in the messaging core, with a metric
+  for each route, and the better metric goes first. That is not designed here.
+  Alex has not given it as a task.
+- The handoff of 2027-01-01 has a design in the core (its design 1), and
+  `2027-01-02-ip-backhaul-contract-findings.md` has the contract items for it.
+  Neither has a route metric.
+
 ## Goal
 
 Gateway stations exchange messages on the internet, as the last link in the
