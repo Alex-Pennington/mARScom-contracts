@@ -252,6 +252,7 @@ class CoreClient(unittest.TestCase):
         copies.mkdir()
         for table in tables:
             shutil.copyfile(table, copies / table.name)
+            (copies / table.name).chmod(0o644)  # the core refuses a table writable by others than its owner, whatever the umask
         db = work / 'db'
         db.mkdir()
         port = free_pair()
