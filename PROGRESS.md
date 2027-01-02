@@ -32,3 +32,14 @@ Session: tyr-nodemap-marscom-contracts-orchestrator-1224-0952
 - Next: no follow-up issues. Alex decides what happens to the contract.
 - Sessions started: none. The off-line decode work and the cluster plan belong to `tyr-lead-ale-public-orchestrator-1224-1532` and `tyr-pi-cluster-orchestrator-1224-1456`, which other sessions started. This session sent each one a message only. The cluster agent acked that it stopped the plan.
 - Tokens: not recorded. `~/claude-doctor/tools/weekly-tokens.py` is missing: "No such file or directory".
+
+## 2027-01-02
+
+Session: fable-ip-backhaul-0102 (branch `web/fable-ip-backhaul-0102-3ad1`)
+
+- Changed: no contract file in this entry. The examination of a VPN route in the messaging core is filed as an idea, mARScom-network issue 35. The idea: a VPN next hop in a forwarding rule, with a metric for each hop; the better metric goes first and radio stays as the fallback.
+- Alex's rulings: the plan `docs/briefs/2027-01-02-vpn-ale-channel-plan.md` is stopped. Routing goes in the messaging core with a route metric. The place for the VPN hop and its metric is the forwarding rule, not the station book. The idea is not approved for building.
+- Read for the idea: mARScom-network main 38513ec and mARScom-apps main 6b40175. Nothing was built or run there, and no file was changed in those repositories.
+- Verified: `python3 -B -m unittest discover` gives "Ran 17 tests ... OK", exit 0, on this branch.
+- Next: Alex assigns the task, if the idea goes forward (mARScom-network issue 35). Not decided: radio silence (EMCON) for a VPN hop, who operates the VPN, and the third-party rules at the far gateway.
+- This branch is not merged. It holds the briefs under `docs/briefs/` and the harness layer work.
