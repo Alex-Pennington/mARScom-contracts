@@ -127,6 +127,7 @@ class Contracts(unittest.TestCase):
         self.assertEqual(set(request['fields']) - set(request['optional']), {'service', 'to'})
         self.assertIn('A.5.4.7.3', request['doc'])
         self.assertIn('absent is N', request['doc'])
+        self.assertIn('only for the first channel of the round', request['doc'])
         self.assertNotIn('request', api['commands']['ale_call_confirm'])
 
 if __name__ == '__main__':
