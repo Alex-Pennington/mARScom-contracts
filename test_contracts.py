@@ -153,5 +153,27 @@ class Contracts(unittest.TestCase):
         tos = [c['to'] for c in cases['accepted'] + cases['refused']]
         self.assertEqual(len(set(tos)), len(tos))
 
+    def test_log_replay(self):
+        """contracts#30: log is a read after a cursor; its lines carry seq and id apart from their words."""
+        api = read('v1/core-api.json')
+        log = api['commands']['log']
+        self.assertEqual(log['class'], 'read')
+        self.assertNotIn('change_when', log)
+        request = log['request']
+        self.assertEqual(sorted(request['fields']), sorted(request['optional']))
+        self.assertEqual(request['fields']['after'], 'number')
+        self.assertIn('Reading changes nothing', request['doc'])
+        self.assertNotIn('reply', log)  # declared once apps and web sample an ok log reply
+        for words in ('Not promised', 'last', 'LogEvent[]', 'Without stream, the same read'):
+            self.assertIn(words, request['doc'])
+        line = api['types']['LogEvent']
+        self.assertFalse(line.get('open', False))
+        self.assertEqual({k: v for k, v in line['fields'].items() if k not in line['optional']},
+                         dict(seq='number', ts='number', id='string', text='string'))
+        self.assertEqual(sorted(line['optional']), ['dir', 'route'])
+        # get's events stay as they were: an older reader of get sees no change.
+        self.assertEqual(api['types']['Event'], {'fields': {'seq': 'number', 'ts': 'number', 'text': 'string'}})
+
+
 if __name__ == '__main__':
     unittest.main()
