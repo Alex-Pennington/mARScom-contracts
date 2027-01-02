@@ -539,6 +539,111 @@ branches are not in the Saga bare repositories.
    network, link and station). With two links at the same time, this check must
    hold for each controller separately.
 
+## How the core selects between two controllers, and a rethink
+
+Alex, 2027-01-02: "examine how the core selects between two controllers AND
+RETHINK". Read at mARScom-network main 38513ec and mARScom-apps main 6b40175.
+Nothing was built or run.
+
+### The examination: the core has no selection
+
+The core is made for one controller. Its own text says: the station controller
+"is the link controller for the one radio" (mARScom-network
+`src/gale_key.h:6-7`).
+
+The link to the controller is four objects, and the core has one of each:
+
+| Object | What it does | Where |
+|---|---|---|
+| `modem_` (`GreybeardModem`) | Writes each frame to the outbox, reads the received bursts | `host/src/core.h:638`; apps `main.cpp:1036` |
+| `gk_` (`GaleKey`) | The controller socket: status, prepare, grant, key, revoke | `core.h:730`; `main.cpp:1053` |
+| The SIS link | One SIS connection for each service, in one folder | `main.cpp:1044-1055`, `:114` |
+| `link_` (`LinkMonitor`) | Which stations have a link | `core.h:684` |
+
+A message row has no field for a controller or a radio. It has `channel`, and
+that is empty for most sends: the controller selects the channel
+(`host/dispatch.inc:368`). A forwarding rule has no field for a channel or a
+controller (apps `appliance/src/bbs.h:95-106`).
+
+So for Way B the core needs a second set of the four objects, and a rule that
+selects a set for each message. No such rule is there. Four rules are possible,
+and each is new design:
+
+1. By channel: the message names a channel, and the channel belongs to one
+   controller. Most messages name no channel today.
+2. By destination: the address book says which controller reaches a station.
+3. By sequence: try the VPN controller, then the radio controller. The
+   forwarding rules try addresses in this way, but not controllers.
+4. By link: send on the controller that has a link to the destination.
+
+In each case the core, not ALE, decides between the VPN and the radio. Skuld's
+two pr1 points apply: radio silence for the two controllers, and one message on
+one link for each controller.
+
+Conclusion of the examination: Way B keeps the key code safe, but it makes the
+core do a task that it does not do today. It is the largest work of all the ways
+in this plan.
+
+### The rethink: one radio, and the VPN is one of its frequencies
+
+The need for two radios came from one thought: the VPN is a second radio. A
+different thought removes it: the VPN is a second frequency of the one radio.
+
+How it works: the station has one radio unit. The controller sends the unit a
+tune command and a transmission, and gets the receive audio from the unit. This
+is how the controller works with Har's radio head today
+(`tools/radio_head.py`). The unit does this:
+
+- tune to an HF frequency: it sets the transceiver, as today;
+- tune to the VPN frequency: it selects the VPN and does not touch the
+  transceiver;
+- a transmission: it goes to the transceiver with the key, or to the VPN with no
+  key, as the last tune selected;
+- the receive audio: from the transceiver or from the VPN, as the last tune
+  selected.
+
+What this gives:
+
+- One controller, one radio, one core link. No work for two radios. The rule
+  "the controller keys one radio" stays true.
+- The core does not change. The forwarding rules do not change.
+- ALE selects the VPN channel as it selects each channel, and ALE goes to a
+  radio channel when the VPN gives no answer. This is the first model of Alex:
+  "it must start at as an ALE channel", "any mode coudl operate on it".
+- The switch between the transceiver and the VPN is in one place, the unit,
+  below the controller. On Har that is where the transmitter is keyed today:
+  "only the Pi writes to the radio".
+- The VPN frequency can be a plain frequency that the service table permits. If
+  the unit has an error and sends it to the transceiver, the result is a
+  transmission on a permitted frequency.
+
+What it costs:
+
+- The station is on one channel at a time. While it is on an HF channel it does
+  not hear the VPN, and the reverse. A caller must make a scanning call, as for
+  a station that scans. A call can take up to 50 seconds to start.
+- The HF radio and the VPN cannot work at the same moment.
+- It fits a station with a radio head, as Har. Gangleri keys through the key
+  program on the station computer, with CAT from the controller. There the
+  switch is a change to the key program and the CAT driver, in the key path.
+- Not examined: the unit's permitted frequency list, its dummy load proof and
+  its meters with a VPN frequency.
+
+### The three ways now
+
+| Point | Way A: one controller, two main radios | Way B: two controllers (ruled) | Way C: one radio, the VPN is a frequency |
+|---|---|---|---|
+| Work for two radios | Large, in the controller | Large, in the core | None |
+| The key code | Changes | Does not change | Changes only in the radio unit |
+| The core | No change | A second link and a selection rule | No change |
+| ALE goes from the VPN to radio | Yes | No | Yes |
+| HF and VPN at the same moment | Receive yes, send no | Yes | No |
+| Hears a call on the VPN while on HF | Yes | Yes | No, only when the scan is on the VPN channel |
+| Fits Har | Yes | Yes | Yes, directly |
+| Fits Gangleri | Yes | Yes | Only with a change to its key path |
+
+Way B is Alex's ruling. Way C is the writer's rethink. Alex has not ruled on it.
+
 ## The cost in numbers (estimates, not measured)
 
 - About 770 kbit/s during a transmission. A short message is about 1 MB to
