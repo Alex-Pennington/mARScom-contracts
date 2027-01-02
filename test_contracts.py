@@ -113,9 +113,11 @@ class Contracts(unittest.TestCase):
         harness, screen = (root / 'harness.md').read_text(), (root / 'screen.md').read_text()
         for link in ('(key-list.md)', '(screen.md)'):
             self.assertIn(link, harness)
-        for heading in ('## Tags', '## Values the page shows', '## Outputs with no text tag', '## Not in this contract'):
+        for heading in ('## Tags', '## Values the page shows', '## Text ids', '## Outputs with no text tag',
+                        '## Not in this contract'):
             self.assertIn(heading, screen)
         self.assertIn('mARScom-harness#51', screen)
+        self.assertIn('ws://127.0.0.1:4101/ws', screen)
 
 if __name__ == '__main__':
     unittest.main()
