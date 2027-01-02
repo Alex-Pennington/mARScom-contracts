@@ -33,3 +33,20 @@ it includes keys that the screen does not draw.
 
 A device outside the suite can read this list. It copies no key list and no rule from mARScom. How the device reaches
 the page is not part of this contract. This repo holds no copy of the keys.
+
+## Names a walk relies on (draft)
+
+Read at web `77b5cc5`, the set of 2 January 2027 (mARScom-harness#51). An entry's `data-key-id` is `<table>.<action>`:
+the key table of the page's sheet and the action in it (`src/sheet.ts:382-386`, `src/frame/KeyList.tsx:58`). One key
+has one entry; when two actions take the same key, the first one is listed (`src/frame/key-list.ts:146-158`). The
+page keeps these names:
+
+| Name | Where it is in the list | Web |
+|---|---|---|
+| `fkeys.compose`, `fkeys.inbox`, `fkeys.outbox`, `fkeys.routes` | On each screen, in both layers: the frame answers each F-key | `src/screens.ts:142-156`, `:167-171`; `src/frame/key-list.ts:86-88`; `sheets/new/frame.json:44`, `:50`, `:65`, `:85`, `:95` |
+| `compose.send` | MSG-COMPOSE: send the message; it asks first | `src/screens/compose/keys.ts:31`; `src/screens/Compose.tsx:750`; `sheets/new/compose.json:21`, `:57` |
+| `compose.template` | MSG-COMPOSE: go to the form pick | `src/screens/compose/keys.ts:33`; `Compose.tsx:752`; `sheets/new/compose.json:73` |
+| `msg-inbox.read` | MSG-INBOX: open the selected message in MSG-VIEW | `src/screens/msg/keys.ts:39-40`; `src/screens/msg/Inbox.tsx:103`; `sheets/new/msg.json:63`, `:110` |
+| `msg-outbox.read` | MSG-OUTBOX: open the selected message in MSG-VIEW | `src/screens/msg/keys.ts:53-54`; `src/screens/msg/Outbox.tsx:122`; `sheets/new/msg.json:183`, `:215` |
+| `msg-view.nextTab` | MSG-VIEW: show the next tab ([screen.md](screen.md), `data-tab`) | `src/screens/msg/keys.ts:45-49`; `src/screens/msg/View.tsx:332`; `sheets/new/msg.json:342`, `:407` |
+| `msg-view.gotItReceipt` | MSG-VIEW: ask to queue a receipt. Absent for a message not verified | `src/screens/msg/keys.ts:45-47`; `View.tsx:317`; `sheets/new/msg.json:402` |

@@ -59,6 +59,42 @@ and each such read is an exception in [H.layers.json](H.layers.json):
 - The mark in `rxlog-mark`: it has a `data-testid` and no `data-text-id`.
 - The send question "Send it?": the same English words under three text ids, so the page records no one id for it.
 
+## How a reader knows them without the words (draft)
+
+Read at web `77b5cc5`, index `6ea985d` and contracts `2ca3433`, the set of 2 January 2027 (mARScom-harness#51).
+
+- The heard heading of MSG-VIEW is the first line of the reception block, drawn with the words of `view-heard-head`
+  inside the one text of `view-pane`, on its `PROPS` tab (`src/screens/msg/rows.ts:299-314`,
+  `src/screens/msg/View.tsx:356-359`, `:482`). `view-pane` carries `data-text-id="core"` for all its text
+  (`View.tsx:482`). No promised tag, attribute or text id shows that the block is there, so today a reader knows it
+  only by its words. The page would need an element of its own for the heading with `data-text-id="view-heard-head"`,
+  or an attribute on `view-pane` that says the block is shown.
+- `rxlog-mark` holds only the mark of its row: the words of `check.mark-whole` when the result is `real`,
+  `check.mark-wrong` for `content wrong`, `check.mark-part` or `check.mark-other` for an unchecked row, and nothing
+  else (`src/screens/rxlog/RxLog.tsx:235`, `src/screens/check.ts:183-191`). The cell carries no other attribute, so
+  today a reader knows the mark only by its words. The page would need a `data-text-id` on `rxlog-mark` that names
+  the mark's entry.
+- COMPOSE asks its send question with the words of `send-question`, for a message and for a voice clip
+  (`src/screens/Compose.tsx:580`, `:644`, `src/screens/msg/text.ts:7`). `ask-keywritten.question` and
+  `resends-acts.send-question` have the same English words (`lang/en/new/msg.json:41`, `:339`,
+  `lang/en/new/bbs.json:662`). So whether `confirm-question` names `send-question` depends on what the page drew
+  before (see "Attributes a reader relies on"). Of the lines of the question, only `compose-ask-payload-mode` is a
+  promised text id, and it is there only for a payload mode (`Compose.tsx:577`). No promised way shows the question
+  today. The page would need `confirm-question` to carry the id of the entry the screen asked, not one found from
+  its words.
+
+## Attributes a reader relies on (draft)
+
+Read at web `77b5cc5` (mARScom-harness#51).
+
+- `view-pane` carries `data-tab`, the tab it shows: `TEXT`, `DECODED`, `EVENTS` or `PROPS`, in that order
+  (`src/screens/msg/keys.ts:93`, `src/screens/msg/View.tsx:343`, `:482`). `msg-view.nextTab` shows the next tab, and
+  after `PROPS` it shows `TEXT` (`View.tsx:332`). The values are the same in each language.
+- `confirm-question` is the element that carries the `data-text-id` of the open question
+  (`src/confirm/ConfirmPanel.tsx:122`). The page finds the id from the words: it is the entry that drew those exact
+  words, and the attribute is absent when no entry drew them, or when two entries drew the same words in this page
+  (`src/sheet.ts:298-308`, `:355-358`). A reader never takes a missing `data-text-id` as any one entry.
+
 ## The operator API on the page's port
 
 The page dials `ws://127.0.0.1:4101/ws` for all calls, whatever the address it was loaded from. From candidate 14 on
@@ -66,6 +102,17 @@ The page dials `ws://127.0.0.1:4101/ws` for all calls, whatever the address it w
 carries only `emcon` on Y; that request goes on the first connection too (`src/core/client.ts`, `URGENT_QUERY`). 4101 is
 the core's web port on a station (mARScom-apps `docs/api.md`, `--web-port`; mARScom-station `scripts/install.sh`). A reader checks a reply against [core-api.json](core-api.json) by
 the rules of its doc, with a reader of its own. The web's checker is web source and is not published.
+
+## Where a reader finds core-api.json (draft)
+
+Read at index `6ea985d` and contracts `2ca3433` (mARScom-harness#51). In the assembled station tree, core-api.json is
+at `apps/gale-web/src/core/core-api.json`, the copy that mARScom-web holds (index `station-files.txt:712`). The
+assembly stops unless that copy and the core's `api/core-api.json` are each byte-equal to `v1/core-api.json` here
+(index `station-assembly.sh:13`; `check.py:103-106`). The set places no file of this repo's `v1/` in the station tree
+except `v1/G.layers.json`, as `tests/layers.json` (index `station-files.txt:423-424`). So a reader that reads no web
+file has no copy of core-api.json in the assembled tree today. The set would need a line in the index's
+`station-files.txt` that places `v1/core-api.json` in the station tree; mARScom#171 (a draft, not in the set) places
+it at `tests/contract/core-api.json`.
 
 ## Not in this contract
 
