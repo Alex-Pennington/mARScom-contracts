@@ -397,3 +397,40 @@ What to check:
   checked: each place that stores or compares it, for a value above 2^31.
 - The rules in "What refuses it today" and "What to keep away from the VPN
   channel", above, do not change.
+
+## Two guards between the VPN channel and a real radio: options for Alex
+
+Skuld (the lead agent) gave this as information on 2027-01-02. It is not a
+ruling. Alex decides.
+
+The guard in "The rule that makes it safe", above, compares a number with the
+range of each radio. It is correct only if each radio table is correct.
+
+- Guard A, by kind. The VPN channel has a kind of its own in the channel row.
+  The code for a real radio refuses a row of that kind before it reads the
+  number. The row already has a field of this type: `mode`, with a fixed list
+  (`channels.py:58`). One more mode value is possible, but the service table
+  rule "the row's mode is the service's default mode" (`gale_rx.py:4738`) then
+  needs an exception for it.
+- Guard B, by value. The VPN frequency is a value that no real radio accepts.
+  This is Alex's direction (a value like an IP address).
+
+Option 1: Guard B only. Fewer changes. Safety depends on each radio table.
+Option 2: Guard A first, Guard B second. One more change to the channel row
+and to the mode rule. An error in a radio table then does not key a radio.
+
+## Open for Alex
+
+1. Does the "no route between services, ever" rule permit the VPN channel as a
+   channel of one service?
+2. Does radio silence (EMCON) hold a send on the VPN channel? The code holds it
+   today.
+3. Gateway stations only, or may a user station with internet be on the
+   channel?
+4. Who operates the VPN?
+5. Option 1 or option 2, above.
+
+## After pr1
+
+Compare this read with the new main of network, apps, station and link. The
+pr1 repairs change them.
