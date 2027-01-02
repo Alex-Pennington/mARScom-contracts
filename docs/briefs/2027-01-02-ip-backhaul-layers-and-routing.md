@@ -162,3 +162,46 @@ The parts exist already, as the air of the T1 stand:
   hold a radio send. That is what the code does. Whether it is wanted is Alex's
   decision.
 - Authentication is only the VPN. A host on the bus can send audio as any call.
+
+### Alex on the audio design
+
+Alex, 2027-01-02, after he read the audio design: "thats a bad way but a good
+clear exampel". So audio over IP is not the design. The example shows the idea:
+the internet path is a channel, and the system selects it as it selects a
+channel. The carrier must be something other than audio.
+
+### The same idea with bytes in place of audio
+
+The station controller already has one place where "the air" is an object that
+can be changed: `tools/arq_ctl.py` in mARScom-station. The setting `s5066-air`
+selects it (`:841`, `:1045-1055`). There are two kinds today:
+
+- `RadioAir` (`:587`): the 5066 transmission is built as modem audio and keyed.
+- `ChannelAir` (`:525`): the 5066 transmission goes as records on a TCP
+  connection to `s5066-channel`. No audio, no modem, no key.
+
+Both kinds sit behind the same gate (`:1431`). The gate passes a transmission
+only on an ALE link that is up in the service of the node, and the ALE link
+carries its channel (`c["ale_channel"]`, `:699`). So the controller already
+knows the channel of each transmission at the point where it selects the air.
+
+An IP channel without audio is then: a third kind of air, which carries the same
+records to the far station on the VPN, and which the controller selects when the
+channel of the ALE link is the IP channel. The level is L2C, below the 5066 node
+and above the modem. The core, the forwarding rules and the 5066 node do not
+change.
+
+What this does not have today:
+
+1. One air for each station, not one for each channel. `self.air` is one object
+   from one setting (`:787`, `:1045`).
+2. The channel air accepts only `127.0.0.1` (`:1051`), and `s5066-channel`
+   joins two sides only (mARScom-link `src/s5066_channel.cpp:6`).
+3. An ALE link on the IP channel without tones. `ale-link` makes a link with
+   audio only. The gate needs a link, so the controller needs a way to make a
+   link on the IP channel that sends no audio. Not read: how `tools/ale_ctl.py`
+   could do this.
+4. A path for a burst that does not use ARQ. Those go through `gale_tx` as
+   modem audio, not through the 5066 node. Not read for this design.
+5. The handoff's objection to its design 3 stays: the 5066 node runs its HF ARQ
+   and its HF timers on a path that loses nothing.
