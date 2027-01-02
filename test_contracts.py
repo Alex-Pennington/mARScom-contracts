@@ -24,6 +24,34 @@ def guide_members(cards, vector, page):
     return dict(language='ste', fallback=False, stale=False)
 
 
+def ale_call(to):
+    """The call that ale_call_prepare's to names, by the rules of its doc in v1/core-api.json, or None."""
+    alnum = set('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
+    def one(a):
+        if a and len(a) <= 15 and set(a) <= alnum:
+            return 'individual'
+        if len(a) == 3 and a[0] == '@':
+            if a == '@?@' or (a[1] in alnum and a[2] == '@'):
+                return 'allcall' if a != '@?@' else 'allcall-global'
+            if a == '@@?' or (a[1] == '@' and a[2] in alnum) or (a[1] in alnum and a[2] in alnum):
+                return 'anycall' if a != '@@?' else 'anycall-global'
+        return None
+    parts = to.split(',')
+    if len(parts) == 1:
+        kind = one(to)
+        return kind.split('-')[0] if kind else None
+    kinds = [one(a) for a in parts]
+    if None in kinds or any(k.endswith('-global') for k in kinds) or len(set(kinds)) > 1:
+        return None
+    if len(set(parts)) < len(parts):
+        return None
+    words = sum((len(a) + 2) // 3 for a in parts)
+    firsts = {a[:3].ljust(3, '@') for a in parts}
+    if words > 12 or len(firsts) > 5:
+        return None
+    return 'group' if kinds[0] == 'individual' else kinds[0]
+
+
 class Contracts(unittest.TestCase):
     def test_guide_contract(self):
         api = read('v1/core-api.json')
@@ -106,6 +134,24 @@ class Contracts(unittest.TestCase):
         self.assertEqual(len({v['evidence'] for v in vectors}), len(vectors))
         self.assertEqual({v['event'] for v in vectors if v['evidence']=='receipt'}, {'qsl_received'})
 
+
+    def test_ale_addresses(self):
+        """contracts#2: the four calls of ale_call_prepare's to, and its refusals, agree with the doc's rules."""
+        prepare = read('v1/core-api.json')['commands']['ale_call_prepare']
+        self.assertEqual(prepare['class'], 'change')
+        request = prepare['request']
+        self.assertEqual(set(request['fields']) - set(request['optional']), {'service', 'to'})
+        for word in ('individual', 'group', 'allcall', 'anycall', '@?@', '@@?', 'ale-addresses.json',
+                     'voice or data', 'N passes'):
+            self.assertIn(word, request['doc'])
+        cases = read('v1/ale-addresses.json')
+        self.assertEqual({c['call'] for c in cases['accepted']}, {'individual', 'group', 'allcall', 'anycall'})
+        for case in cases['accepted']:
+            self.assertEqual(ale_call(case['to']), case['call'], case['to'])
+        for case in cases['refused']:
+            self.assertIsNone(ale_call(case['to']), case['to'])
+        tos = [c['to'] for c in cases['accepted'] + cases['refused']]
+        self.assertEqual(len(set(tos)), len(tos))
 
 if __name__ == '__main__':
     unittest.main()
