@@ -107,5 +107,18 @@ class Contracts(unittest.TestCase):
         self.assertEqual({v['event'] for v in vectors if v['evidence']=='receipt'}, {'qsl_received'})
 
 
+    def test_screen_surface(self):
+        """mARScom-harness#51: the screen rules a reader may rely on are published beside the key list."""
+        root = Path(__file__).parent / 'v1'
+        harness, screen = (root / 'harness.md').read_text(), (root / 'screen.md').read_text()
+        for link in ('(key-list.md)', '(screen.md)'):
+            self.assertIn(link, harness)
+        for heading in ('## Tags', '## Values the page shows', '## Text ids', '## Outputs with no text tag',
+                        '## Not in this contract'):
+            self.assertIn(heading, screen)
+        self.assertIn('mARScom-harness#51', screen)
+        self.assertIn('ws://127.0.0.1:4101/ws', screen)
+        self.assertIn('ws://127.0.0.1:4101/ws?emcon', screen)
+
 if __name__ == '__main__':
     unittest.main()
