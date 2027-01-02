@@ -516,3 +516,23 @@ channel. This is a message store, not an ALE channel, so it does not agree with
   behind a strict router.
 - Not examined, and possibly nearer to the need: a mesh VPN with a layer 2
   mode and no single server.
+
+## Alex's ruling: VPN with UDP broadcast
+
+Alex, 2027-01-02: "ok lets stick with vpn upd broadcast". Tor and BitTorrent are
+not used.
+
+The design basis, all in Alex's words of 2027-01-02:
+
+1. "it must start at as an ALE channel"
+2. The model "minus the actual audio demod": the channel carries bytes.
+3. "VPN TAP or TUN no addresses use udp", then "vpn upd broadcast".
+4. "give vpn a freqwuency and a 'radio'"
+5. "plan on using a frequency like an ipaddress or somehting the like."
+
+What follows from "UDP broadcast" (mine, not ruled on): the VPN must pass a
+broadcast from one station to all the others. A TAP VPN does this. A TUN VPN in
+general does not. Not read: which VPN the estate uses, and whether it can do
+this.
+
+Nothing is approved for building.
