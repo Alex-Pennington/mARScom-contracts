@@ -84,17 +84,32 @@ file and the line.
    VPN channel.
 5. Two real gateway stations.
 
-## Decisions for Alex
+## Alex's decisions (2027-01-02, from the question dialog)
 
-1. Does the rule "no route between services, ever" permit the VPN channel as a
-   channel of one service?
-2. Does radio silence (EMCON) hold a send on the VPN channel? The code holds it
-   today.
-3. Gateway stations only, or may a user station with internet be on the
-   channel?
-4. Who operates the VPN, and which host has its server?
-5. One guard or two between the VPN channel and a real radio: the frequency
-   value only, or a channel kind first and the frequency value second.
+1. Services. Question: does the rule "no route between services, ever" permit
+   the VPN channel as a channel of one service? Answer: "Yes, one channel per
+   service".
+2. Radio silence. Question: must EMCON also stop a send on the VPN channel?
+   Answer: "Yes, it stops VPN sends". The code does this today.
+3. Which stations can be on the channel. Answer: "this is not a distinction
+   that the softweare makes, thats in the setup fiels and config, and needs to
+   stay that way". So the software has no rule for gateway or user station.
+   Membership is only setup and configuration.
+4. Guards between the VPN channel and a real radio. Answer: "2 it could even
+   start with VPN10.10.10.10:255.255.255.254 etc". So there are two guards: a
+   kind of its own first, and a value that no radio accepts second.
+
+What answer 4 suggests (mine, not ruled on): the value in the frequency field
+of the VPN row is text that starts with `VPN`, then an address and a mask. Text
+that starts with `VPN` is not a number of Hz. Code for a real radio cannot read
+it as a frequency, so the value itself shows the kind. The frequency field is a
+whole number of Hz in each format today. A text value is a change to the
+channel table format, to the core's copy of the plan, and to each place that
+reads the field.
+
+## Still open for Alex
+
+- Who operates the VPN, and which host has its server.
 
 ## Risks
 
@@ -103,9 +118,9 @@ file and the line.
 - With no addresses, the VPN proves only that a station is a member. A member
   can send with the ALE address of a different member.
 - The VPN has one server. If it stops, the VPN channel stops. Radio stays.
-- A value that starts with 10 as an IP address is 168 MHz to 185 MHz as a
-  frequency. A radio with VHF can accept it. Use a value that no radio in a
-  radio table accepts.
+- If the VPN value is a number, a value that starts with 10 as an IP address is
+  168 MHz to 185 MHz as a frequency, and a radio with VHF can accept it. A text
+  value that starts with `VPN` does not have this risk.
 - A message that arrives on the VPN can go out on an amateur band at the far
   gateway. The third-party rules apply there.
 - The station records must not show a radio frequency for a send on the VPN.
