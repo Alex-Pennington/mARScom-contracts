@@ -23,6 +23,9 @@ station log (LOG) and EMCON (LINK) code.
 - tyr-mARScom-usb-0102-0202 may open a draft with two GUIDE-ASK checksum lines (v1/guide.sha256, v1/guide-ste.sha256)
   for mARScom#108. Skuld asked for a look: only those two lines, each equal to the page's sha256, no contract text.
   Not there when this session ended.
+- Queued, not now (the lead's request via tyr-marscom-harness-truth-0102-0226, for the second set of repairs): in
+  v1/H.layers.json remove the names e2e-roundtrip/screenshots.spec.ts and screenshots.ts (main lines 16, 17, 228),
+  which harness PR 65 deletes with the fake core (Alex: "no 'test' can depend on a fake core"). Change no rule.
 - A second reader of #38 was running when #37/#38 were stored; its result changes no work.
 - Commits before the trailer correction name "Claude Opus 5.6" (wrong line in the launch order); each PR notes it.
   Later commits name Claude Opus 5.5.
