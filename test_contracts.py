@@ -1,5 +1,8 @@
+import ast
 import hashlib
+import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 from jsonschema import Draft202012Validator as Validator
@@ -22,6 +25,16 @@ def guide_members(cards, vector, page):
     if cards[ste].split('\n')[0] != mark:
         return served | dict(stale=True)
     return dict(language='ste', fallback=False, stale=False)
+
+
+CLIENT = Path(__file__).parent / 'client/test_core_client.py'
+
+
+def load_client():
+    spec = importlib.util.spec_from_file_location('core_client', CLIENT)
+    client = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(client)
+    return client
 
 
 class Contracts(unittest.TestCase):
@@ -105,6 +118,64 @@ class Contracts(unittest.TestCase):
         vectors = read('delivery.json')
         self.assertEqual(len({v['evidence'] for v in vectors}), len(vectors))
         self.assertEqual({v['event'] for v in vectors if v['evidence']=='receipt'}, {'qsl_received'})
+
+    def test_independent_client(self):
+        """The acceptance client must stay independent of both the core and the screen."""
+        tree = ast.parse(CLIENT.read_text())
+        names = {a.name.split('.')[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                self.assertEqual(node.level, 0, 'no relative imports')
+                names.add(node.module.split('.')[0])
+        self.assertLessEqual(names, set(sys.stdlib_module_names))
+
+    def test_client_types(self):
+        client = load_client()
+        types = dict(R={'fields': {'a': 'number', 'b': 'string|null', 'c': '(R|S)[]'}, 'optional': ['c']},
+                     S={'open': True, 'fields': {'x': 'bool'}})
+        self.assertEqual(client.conform(types, {'a': 1, 'b': None}, 'R', 'r'), [])
+        self.assertEqual(client.conform(types, {'a': 1, 'b': 'x', 'c': [{'x': True, 'y': 2}]}, 'R', 'r'), [])
+        self.assertTrue(client.conform(types, {'a': True, 'b': None}, 'R', 'r'))
+        self.assertTrue(client.conform(types, {'a': 1}, 'R', 'r'))
+        self.assertTrue(client.conform(types, {'a': 1, 'b': None, 'z': 0}, 'R', 'r'))
+        self.assertTrue(client.conform(types, {'a': 1, 'b': 'ok', 'c': [{'x': 1}]}, 'R', 'r'))
+        self.assertTrue(client.conform(types, {}, 'Unknown', 'r'))
+
+    def test_client_requests(self):
+        client = load_client()
+        api, _ = client.load_contract()
+        expected = {'emcon': ('on', 'prepare_id', 'confirm'), 'net_open': ('name', 'roster'), 'get': ('id',)}
+        supplement = read('v1/core-requests.json')
+        self.assertEqual(set(supplement['requests']), set(expected))
+        original = read('v1/core-api.json')
+        for cmd, fields in expected.items():
+            request = api['commands'][cmd]['request']
+            self.assertEqual(request['fields'], dict.fromkeys(fields, 'string'))
+            values = dict.fromkeys(fields, 'example')
+            for name in fields:
+                with self.subTest(cmd=cmd, name=name), self.assertRaises(AssertionError):
+                    client.check_request(api, dict(cmd=cmd, **(values | {name: False})), cmd != 'get')
+                with self.subTest(cmd=cmd, absent=name), self.assertRaises(AssertionError):
+                    client.check_request(original, dict(cmd=cmd, **{name: 'example'}), cmd != 'get')
+
+        for cmd in client.MAY_REFUSE_EMPTY:
+            self.assertEqual(api['commands'][cmd]['class'], 'read')
+        client.check_request(api, dict(cmd='get', id='example'))
+        client.check_request(api, dict(cmd='net_open', name='TEST NET', roster='example'), change=True)
+        client.check_request(api, dict(cmd='net_open', name='TEST NET'), change=True)
+        client.check_request(api, dict(cmd='emcon', on='N'), change=True)
+        client.check_request(api, dict(cmd='emcon', on='N', prepare_id='example', confirm='Y'), change=True)
+        for request, change in [
+            (dict(cmd='get', read=False), False),    # change_when is by presence
+            (dict(cmd='emcon', on='N'), False),       # no changes during the read sweep
+            (dict(cmd='net_open', name='net', extra='x'), True),
+            (dict(cmd='net_open', roster='example'), True),
+            (dict(cmd='net_callup', text='x'), True), # missing required service
+            (dict(cmd='net_callup', service=1), True),
+            (dict(cmd='guide_get', id='MAIN', language=True), False),
+        ]:
+            with self.subTest(request=request), self.assertRaises(AssertionError):
+                client.check_request(api, request, change)
 
 
 if __name__ == '__main__':
