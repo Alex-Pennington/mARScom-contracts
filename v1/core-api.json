@@ -82,7 +82,7 @@
   "duty_off": {"class": "change"},
   "duty_on": {"class": "change"},
   "duty_status": {"class": "read"},
-  "emcon": {"class": "change"},
+  "emcon": {"class": "change", "request": {"fields": {"on": "string", "prepare_id": "string", "confirm": "string"}, "optional": ["on", "prepare_id", "confirm"], "doc": "on: Y turns EMCON on at once (y, on and 1 read the same); N asks to release it (n, off and 0 read the same); absent, the command only reports. Any other value is refused. Each start of the core is in EMCON (emcon_cause restart). A release has two steps. The first, on N with no prepare_id, changes nothing and answers the question: released false, a prepare_id and a confirm summary of what waits and what sends by itself. The second is the operator's y to that question: on N, that prepare_id, and confirm Y. confirm N keeps EMCON on; with a prepare_id, confirm other than Y or N is refused. If what the question showed has changed, the answer is the question again with a new prepare_id and changed true, and EMCON stays on. A prepare_id ends when EMCON is released or the core starts again. With EMCON off already, on N answers emcon false. (mARScom-apps docs/api.md, emcon; api_station.cpp.)"}},
   "export": {"class": "change"},
   "form_check": {"class": "read"},
   "form_get": {"class": "read"},

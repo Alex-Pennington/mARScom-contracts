@@ -128,6 +128,10 @@ class Contracts(unittest.TestCase):
         self.assertTrue(client.conform(types, {'a': 1}, 'R', 'r'))
         self.assertTrue(client.conform(types, {'a': 1, 'b': None, 'z': 0}, 'R', 'r'))
         api = read('v1/core-api.json')
+        self.assertEqual(client.PROSE_FIELDS, {})
+        emcon = api['commands']['emcon']['request']
+        self.assertEqual(set(emcon['fields']), {'on', 'prepare_id', 'confirm'})
+        self.assertEqual(set(emcon['optional']), set(emcon['fields']))
         for cmd, field in client.PROSE_FIELDS:
             self.assertIn(cmd, api['commands'])
             self.assertNotIn(field, api['commands'][cmd].get('request', {}).get('fields', {}))
