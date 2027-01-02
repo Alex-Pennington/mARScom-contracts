@@ -110,28 +110,140 @@ The cost, accepted by Alex: processor work and IP data.
    - The controller operations and the layer lists change only if item 2 adds a
      file or an operation. The operator API does not change.
 
-## To examine before the plan is final
+## The seven points, examined (2027-01-02)
 
-1. Two radios at the same time. The controller has one receive audio setting
-   (`audio-card`, `audio-source`). Not read: if it can listen to the HF radio
-   and to the VPN radio together, and if the ALE program and the 5066 node can
-   run on each.
-2. The station's own transmission. On a shared stream a station can hear its
-   own audio. Not read: what the receivers do with that.
-3. Two stations that transmit at the same moment. Not read: what the RTP reader
-   does with two senders.
-4. The frequency rules. The channel table accepts only a frequency from 1.5 MHz
-   to 30 MHz, and the service table permits a transmission only in its bands.
-   Most HF radios have that range. So a way is necessary to make sure that the
-   controller selects the VPN radio, and only the VPN radio, for the VPN
-   frequency.
-5. "UDP broadcast". The audio setting accepts only a multicast group. On a TAP
-   VPN, multicast arrives at all the stations as a broadcast does. Alex said
-   broadcast. This difference needs his word.
-6. The tuner, the list of permitted frequencies on Har's radio head, the scan
-   plan and the station records must not take the VPN frequency as a frequency
-   on the air.
-7. A lower audio rate, to decrease the data.
+Alex: "examine the seven points and identify gaps". Read at mARScom-station main
+8a2b7cd: `tools/gale_rx.py`, `tools/rtp_send.py`, `tools/gale_key.py`,
+`tools/channels.py`, `tools/services.py` and `docs/station-controller.md`. Not
+read: `tools/live_110a.py`, the program that reads the audio stream. It is in
+mARScom-modem, and that repository is not in the approved read.
+
+### 1. Two radios at the same time
+
+Result: not possible today. This is the largest gap.
+
+- The radio table loader refuses a table with two radios that transmit: "the
+  controller keys one radio" (`gale_rx.py:2208-2210`).
+- The controller drives one radio for its receive schedule, the one that
+  transmits (`gale_rx.py:2215-2219`).
+- It has one receive audio setting and one recorder, for that radio
+  (`station-controller.md`, "Each radio's recordings folder").
+- One ALE program runs for each radio that the controller keys, so today one.
+
+So a station can have the HF radio or the VPN radio as its transmitter. A
+gateway needs the two.
+
+### 2. The station's own transmission
+
+Result: partly solved.
+
+- For messages, the controller drops a burst that it heard while its own key was
+  on: "its air time overlaps our key's" (`station-controller.md:1443`).
+- The RTP sender sets multicast loop on (`rtp_send.py:236`), so a station gets
+  its own audio back.
+- Not read: what the ALE program does when it hears its own frame. On a real
+  radio the receiver is silent while the transmitter is keyed.
+- A firewall can drop the station's own multicast. On Gangleri this was measured
+  on `eno1` (`station-controller.md`, "Why `lo` on Gangleri").
+
+### 3. Two stations that transmit at the same moment
+
+Result: a gap, and it is larger than the question.
+
+- The reader expects one continuous stream from one sender. "With no packet for
+  2 s ... the child exits", and the controller then reports the capture as
+  ended. A new stream is taken as "a restarted sender" and filled with silence
+  (`station-controller.md`, "The recorder on a stream").
+- So a sender that sends only during a transmission looks like a dead radio
+  between transmissions.
+- And each station that sends a continuous stream to one group gives the reader
+  many senders at all times. Not read: what the reader does then.
+- A real radio adds the signals of all the stations. Nothing in the station does
+  that for RTP streams. The test stand's air does it for one sender only.
+
+### 4. The frequency rules
+
+Result: a gap. No setup value passes all the rules and is safe.
+
+- The channel table accepts a frequency only from 1.5 MHz to 30 MHz
+  (`channels.py:97`).
+- The service table accepts bands only in the same range (`services.py:164`),
+  and a transmission must be inside a band (`services.py:449-462`).
+- The controller takes the first radio, by name, whose range contains the
+  frequency (`gale_rx.py:4715-4727`). An HF radio contains each HF frequency.
+- So a VPN frequency that the tables accept is also a frequency that the HF
+  radio can get. The one guard "by value" then does not hold.
+
+### 5. Broadcast or multicast
+
+Result: a gap in words, not in function.
+
+- The controller accepts only a multicast group for its receive audio
+  (`gale_rx.py:2886`).
+- The RTP sender sends to a multicast group and can name the interface
+  (`rtp_send.py:235-250`). Its default keeps the stream on the host (TTL 0).
+- On a VPN with TAP, multicast arrives at all the stations. No code for
+  broadcast is there.
+
+### 6. The tuner, Har's frequency list, the scan plan and the records
+
+- The tuner. After each tune, for each service, the controller tells the tuner
+  the frequency. "A dial outside the daemon's 1.8 to 54 MHz is not sent"
+  (`station-controller.md`, "The tuner"). So a VPN frequency in HF moves the
+  antenna tuner. A gap.
+- Har's frequency list. It takes each USB row that the service table permits
+  (`channels.py`, `draws-list`). So a VPN row in HF goes to Har's radio as a
+  permitted frequency. A gap.
+- The scan plan. The scanner takes its channels from the scan plan of each
+  service, and each line is checked against the channel table. The VPN channel
+  is scanned only if a person puts it in a scan plan. Setup, no gap.
+- The records. The logs do not carry a frequency. They carry the channel label.
+  No gap, if the label shows that the channel is the VPN.
+
+### 7. A lower audio rate
+
+Result: possible only on the VPN wire.
+
+- The rate is fixed at 48 kHz in the controller, the recorder and the RTP sender
+  (`gale_rx.py:130`, `rtp_send.py:49`).
+- The VPN radio can send a lower rate on the VPN and give 48 kHz to the station.
+  Not tested: the effect on the modems.
+
+## Gaps that the seven points did not name
+
+A. The key. A transmission is keyed by gale-key or by the radio head. gale-key
+   needs the steps that prove a real transmitter: the PTT line, the first
+   transmission on the air, the dummy load. The VPN radio needs an owner of the
+   key that has none of these.
+B. CAT. A radio that the controller drives needs a data file and a CAT
+   connection (`gale_rx.py:2195-2204`). The VPN radio has no CAT. The test stand
+   uses a false radio on a test port.
+C. The tune must select the stream. Each service has its own VPN channel. If all
+   the VPN channels are on one stream, each station hears the other services.
+   So the frequency of the VPN channel must select the stream. This is Alex's
+   ruling 5 again: a frequency that is like an address.
+D. The reader of the stream is in mARScom-modem. It was not read.
+
+## What the gaps show (mine, not ruled on)
+
+Points 2, 3, 5 and 7 and gap C have one cause: an RTP stream is not a radio
+channel. One part can close them all. It is the part that a real radio and the
+air do together:
+
+- it sends the station's audio to the VPN only during a transmission,
+- it adds the audio of all the other stations and leaves out its own,
+- it gives the station one continuous stream on the host, as a sound card does,
+- it selects the VPN stream by the frequency of the channel.
+
+This part is the VPN radio. The station then reads it as it reads each radio
+today.
+
+Point 4 and the tuner and Har's list in point 6 have one cause too: the VPN
+frequency must be in HF for the tables, and then a real radio can get it. A
+value outside HF closes all three, but the two tables must permit it.
+
+Point 1 and gaps A and B are in the controller itself: one transmitter, one
+key owner, one CAT radio. They are not closed by setup.
 
 ## The cost in numbers (estimates, not measured)
 
@@ -156,7 +268,10 @@ The cost, accepted by Alex: processor work and IP data.
 ## Open for Alex
 
 - The second part of ruling 13.
-- Items 4 and 5 of "To examine".
+- Point 1: how a gateway has the HF radio and the VPN radio.
+- Point 4: a VPN frequency in HF, or a value outside HF that the tables permit.
+- Point 5: multicast on the VPN in place of broadcast.
+- If mARScom-modem can be read, for the reader of the stream.
 
 ## Limits of this plan
 
