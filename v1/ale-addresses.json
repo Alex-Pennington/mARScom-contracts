@@ -1,5 +1,5 @@
 {
- "doc": "The forms of ale_call_prepare's to (core-api.json, ale_call_prepare; MIL-STD-188-141B Appendix A). Each accepted case names its call; each refused case is refused at the prepare, nothing is sent, and rule names the kind of refusal with the section. The cases are those of mARScom-apps appliance/tests/test_ale_call.cpp (collective calls). A core and a client must agree on every case.",
+ "doc": "The forms of ale_call_prepare's to (core-api.json, ale_call_prepare; MIL-STD-188-141B Appendix A). Each accepted case names its call; each refused case is refused at the prepare, nothing is sent, and rule names the kind of refusal with the section. The cases are taken from the collective-call cases of mARScom-apps appliance/tests/test_ale_call.cpp, which has more. A core and a client must agree on every case.",
  "accepted": [
   {
    "to": "STAB1",

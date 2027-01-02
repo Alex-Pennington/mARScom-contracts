@@ -141,7 +141,8 @@ class Contracts(unittest.TestCase):
         self.assertEqual(prepare['class'], 'change')
         request = prepare['request']
         self.assertEqual(set(request['fields']) - set(request['optional']), {'service', 'to'})
-        for word in ('individual', 'group', 'allcall', 'anycall', '@?@', '@@?', 'ale-addresses.json'):
+        for word in ('individual', 'group', 'allcall', 'anycall', '@?@', '@@?', 'ale-addresses.json',
+                     'voice or data', 'N passes'):
             self.assertIn(word, request['doc'])
         cases = read('v1/ale-addresses.json')
         self.assertEqual({c['call'] for c in cases['accepted']}, {'individual', 'group', 'allcall', 'anycall'})
