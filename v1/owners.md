@@ -2,7 +2,8 @@
 
 Who decides four things that no other contract file assigns in words. This file describes the program as it is. It
 decides nothing new. Read at GitHub main: web `ff135f8`, apps `6b40175`, network `38513ec`, station `8a2b7cd`,
-mARScom `56583c1`. A module is a name of [P.layers.json](P.layers.json); its layer and proposed family are in
+mARScom `56583c1`; each line holds on the candidate 14 branches too (web `c92dc82`, apps `a0aa20e`, network `6f4a998`,
+station `e9ade3a`, contracts `839d7be`). A module is a name of [P.layers.json](P.layers.json); its layer and proposed family are in
 [registry.json](registry.json). Where the program gives no clear owner, the entry says **open** and why.
 
 ## When a key works
@@ -18,7 +19,8 @@ mARScom `56583c1`. A module is a name of [P.layers.json](P.layers.json); its lay
 
 ## The station log
 
-- **apps, module LOG (L7).** The entries are kept and listed by `ops.cpp` and `api_ops.cpp` (`log_add`, module LOG); the
+- **apps, module LOG (L7).** The entries are kept and listed by `ops.cpp` and `api_ops.cpp` (`.in` templates in apps;
+  `log_add`, module LOG); the
   command `station_log` is answered in `api_station.cpp` (module API, L7, apps). The in-box report of the log is built in
   `api_inbox.cpp` (module MSG).
 - The core's event log (command `log`) is a different log, kept in the store (`store.cpp`). Its replay is contracts#30.
