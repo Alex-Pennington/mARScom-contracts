@@ -135,8 +135,10 @@ is not known.
 
 ## Limits of this plan
 
-- It comes from a read of the main branches on 2027-01-02: contracts 9d9e52e,
-  network 38513ec, apps 6b40175, station 8a2b7cd, link 91a129c. The pr1 repairs
+- It comes from a read of the main branches on 2027-01-02: contracts 9d9e52e
+  (checked again at 52d1a38; GitHub main d13e04c differs from that only in
+  `v1/harness.md` and `v1/key-list.md`), network 38513ec, apps 6b40175, station
+  8a2b7cd, link 91a129c. The pr1 repairs
   change network, link and station. Read the new main before work starts.
 - Not read: how a station answers a call, how the scanner treats a row that no
   radio scans, and the path of a message without ARQ.

@@ -68,3 +68,30 @@ version.
 - The apps, web, network, station and link trees were not read in this work.
 - What the `link` object in the status reply carries is not known here. It is
   in mARScom-apps.
+
+## Check against the newer main (2027-01-02)
+
+The read above was at 9d9e52e. That commit was 53 commits behind main on Saga
+(52d1a38). Main on GitHub (d13e04c) is 9 commits ahead of Saga; those 9 change
+only `v1/harness.md` and `v1/key-list.md`, which these findings do not use.
+
+Each item was checked again at 52d1a38:
+
+| Item | Still right | What changed |
+|---|---|---|
+| 1. Status reply is closed, one `modem`, `modem_ready`, `modem_busy`; `link` is an untyped object | Yes | Nothing in these fields |
+| 2. `route_*` commands have a class only | Yes | The file now has 189 commands, not 186. The README says 188 |
+| 3. `Message` has `service`, `world`, `waiting_for_link`, and no `transport` or `link` | Yes | Nothing |
+| 4. `v1/interfaces.json` has no core-to-core profile | Yes | The file did not change |
+| 5. Layer lists: each new file and each new include must be listed | Yes | `v1/P.layers.json` now has 151 files, not 144. The drivers are in the same modules |
+| 6. `delivery.json` and `v1/event.schema.json` | Yes | The files did not change |
+| Guide hashes | Yes | Still 47 pages; a second list, `v1/guide-ste.sha256`, is new |
+| The byte-equal rule for `core-api.json` | Yes | It is now at `check.py:106`, not `:96` |
+
+New in main and possibly of use: a `tx_state` command, and an `emcon.h` file in
+the layer list.
+
+The design changed after this file was written. The plan
+(`2027-01-02-vpn-ale-channel-plan.md`) puts the work in the station controller,
+not in the core. Items 1 to 3 then apply only if the operator must see the VPN
+channel in a new field.
