@@ -107,5 +107,30 @@ class Contracts(unittest.TestCase):
         self.assertEqual({v['event'] for v in vectors if v['evidence']=='receipt'}, {'qsl_received'})
 
 
+    def test_independent_client(self):
+        """contracts#3: the client uses the standard library and the contract only, and reads replies by the doc."""
+        import ast
+        import importlib.util
+        import sys
+        path = Path(__file__).parent / 'client/test_core_client.py'
+        tree = ast.parse(path.read_text())
+        names = {a.name.split('.')[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+        names |= {n.module.split('.')[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+        self.assertLessEqual(names, set(sys.stdlib_module_names))
+        spec = importlib.util.spec_from_file_location('core_client', path)
+        client = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(client)
+        types = dict(R={'fields': {'a': 'number', 'b': 'string|null', 'c': '(R|S)[]'}, 'optional': ['c']},
+                     S={'open': True, 'fields': {'x': 'bool'}})
+        self.assertEqual(client.conform(types, {'a': 1, 'b': None}, 'R', 'r'), [])
+        self.assertEqual(client.conform(types, {'a': 1, 'b': 'x', 'c': [{'x': True, 'y': 2}]}, 'R', 'r'), [])
+        self.assertTrue(client.conform(types, {'a': True, 'b': None}, 'R', 'r'))
+        self.assertTrue(client.conform(types, {'a': 1}, 'R', 'r'))
+        self.assertTrue(client.conform(types, {'a': 1, 'b': None, 'z': 0}, 'R', 'r'))
+        api = read('v1/core-api.json')
+        for cmd, field in client.PROSE_FIELDS:
+            self.assertIn(cmd, api['commands'])
+            self.assertNotIn(field, api['commands'][cmd].get('request', {}).get('fields', {}))
+
 if __name__ == '__main__':
     unittest.main()
