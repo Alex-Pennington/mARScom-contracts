@@ -335,6 +335,39 @@ proof of a dummy load and its own meters, which a VPN host does not have.
 
 This does not change the largest gap: one radio for each controller.
 
+## First: a station with two radios
+
+Alex, 2027-01-02: "ok, so this design really bears on addin the abilityo to have
+two radios first". So the first step of this plan is not the VPN. It is a
+station controller that can transmit on two radios.
+
+What the controller has for more than one radio today (mARScom-station main
+8a2b7cd; the design text says "nothing assumes there is only one"):
+
+- The radio table has one row for each radio.
+- The controller selects the radio for a channel (`gale_rx.py:4715`).
+- Claims and priority are for each radio.
+- Each radio has its own folder for recordings.
+- A second radio that only receives is permitted.
+
+What is for one radio only today:
+
+- One radio that transmits. The loader refuses a second one
+  (`gale_rx.py:2208`).
+- One key owner. "gale-key keys one radio" (`station-controller.md`, "The radio
+  table").
+- One receive audio setting and one recorder, for the radio that transmits.
+- One ALE program, for the radio that the controller keys.
+- One radio for the receive schedule (`gale_rx.py:2215`).
+- The tuner gets the frequency of each tune, for each radio.
+- In the core: one "on air" state, so one send at a time. This does not prevent
+  two radios. It only prevents two sends together.
+
+Not read: the 5066 node with two radios, the live receivers with two streams,
+and each place in the 11000 lines of the controller that uses "the radio".
+
+This step has a use with no VPN: a station with two HF radios.
+
 ## The cost in numbers (estimates, not measured)
 
 - About 770 kbit/s during a transmission. A short message is about 1 MB to
