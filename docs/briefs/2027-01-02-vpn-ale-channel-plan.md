@@ -111,9 +111,13 @@ field is a whole number of Hz in each format today. A text value is a change to
 the channel table format, to the core's copy of the plan, and to each place that
 reads the field.
 
-## Still open for Alex
+## The VPN operator and its server
 
-- Who operates the VPN, and which host has its server.
+Question: who operates the VPN, and which host has its server? Alex,
+2027-01-02: "its set in the setup files.  but i wil". The message stopped
+there. So the software has no rule for this. The VPN server and its address are
+values in the setup files, as the membership is. The second part of his answer
+is not known.
 
 ## Risks
 
