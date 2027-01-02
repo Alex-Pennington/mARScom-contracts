@@ -322,3 +322,51 @@ of a different member. This is the same as on a radio channel.
 - The ALE and 5066 timers are set for radio. The core sends on one link at a
   time. Messages without ARQ need a byte path. Third-party rules apply at the
   far gateway.
+
+## Alex: "give vpn a freqwuency and a 'radio'"
+
+Alex, 2027-01-02. The VPN channel gets a frequency value in the channel table,
+and the VPN gets an entry in the radio table.
+
+### Why this fits the code
+
+The controller already selects a radio for each channel row by frequency.
+`pick_radio` (`gale_rx.py:4715`) takes the first radio whose `freq_range_hz`
+holds the row's dial and whose modes hold the row's mode. So:
+
+- If the VPN frequency is outside the range of each real radio, no real radio is
+  selected for the VPN channel.
+- If the range of the VPN 'radio' holds only that frequency, the VPN 'radio' is
+  not selected for a real channel.
+
+The separation of the two transmit paths is then the range check that is there
+today. It needs no new exception in the key path.
+
+### The rule that makes it safe
+
+The VPN frequency must be a value that no real radio can accept. A value inside
+HF is not safe: the range of a real radio holds it, and the selection then
+depends on the sequence of names in the radio table.
+
+### What refuses it today
+
+1. The channel table accepts a dial only from 1.5 MHz to 30 MHz
+   (`channels.py:97`, `services.py` `HF_HZ`). A value outside HF needs a change
+   to this rule.
+2. The service table must allow a key on that value: it must be inside the
+   service's bands, data segments and automatic segments
+   (`services.py:449-462`, `key_refusal`). Each service table needs an entry
+   for the VPN value.
+3. The row's mode must be the service's default mode (`gale_rx.py:4738`).
+4. The controller drives only two driver kinds (`gale_rx.py:2066`, `DRIVEN`).
+   The VPN 'radio' needs a third kind that accepts a tune and reads it back.
+
+### What to keep away from the VPN channel
+
+- The antenna tuner. After each tune the controller tells the tuner the
+  frequency (`gale_rx.py:8071`, `tuner_follow`).
+- The radio head's list of permitted frequencies (`channels.py`, `draws-list`).
+  The VPN row must not go into that list.
+- The scan plan of a real receiver.
+- The station records. A record that shows a frequency for a send that was not
+  on the air is a false record.
